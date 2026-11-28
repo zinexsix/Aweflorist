@@ -31,8 +31,9 @@ class CustomRequestController extends Controller
             ->when($q !== null, function ($query) use ($q): void {
                 $term = '%'.addcslashes($q, '%_\\').'%';
 
-                $query->where('request_number', 'like', $term)
-                    ->orWhereHas('customer', fn ($query) => $query->where('name', 'like', $term));
+                // Dikelompokkan agar filter persetujuan tetap berlaku untuk kedua kondisi cari.
+                $query->where(fn ($query) => $query->where('request_number', 'like', $term)
+                    ->orWhereHas('customer', fn ($query) => $query->where('name', 'like', $term)));
             })
             ->when($approval !== null, fn ($query) => $query->where('approval_status', $approval->value))
             ->latest()
@@ -60,7 +61,7 @@ class CustomRequestController extends Controller
             'approvals' => EnumOptions::from(CustomRequestApproval::class),
             'filters' => [
                 'q' => $q ?? '',
-                'persetujuan' => $approval?->value ?? '',
+                'persetujuan' => $approval->value ?? '',
             ],
         ]);
     }
@@ -72,7 +73,6 @@ class CustomRequestController extends Controller
         $customerName = $customRequest->customer->name;
         $phone = Customer::normalizePhone($customRequest->customer->phone);
         $message = 'Halo '.$customerName.', saya menghubungi Anda terkait permintaan buket custom nomor '.$customRequest->request_number.'.';
-        $approvedAt = $customRequest->approved_at;
 
         return Inertia::render('admin/custom-requests/show', [
             'request' => [
@@ -94,9 +94,7 @@ class CustomRequestController extends Controller
                 'statusLabel' => $this->statusLabel($customRequest->status),
                 'approvalStatus' => $this->approvalValue($customRequest->approval_status),
                 'approvalLabel' => $this->approvalLabel($customRequest->approval_status),
-                'approvedAt' => $approvedAt instanceof CarbonInterface
-                    ? $approvedAt->locale('id')->translatedFormat('j F Y H:i')
-                    : null,
+                'approvedAt' => $this->dateTimeLabel($customRequest->approved_at),
                 'approvalNote' => $customRequest->approval_note,
             ],
         ]);
@@ -122,6 +120,11 @@ class CustomRequestController extends Controller
                 ? 'Permintaan disetujui.'
                 : 'Permintaan ditolak.',
         );
+    }
+
+    private function dateTimeLabel(mixed $value): ?string
+    {
+        return $value instanceof CarbonInterface ? $value->locale('id')->translatedFormat('j F Y H:i') : null;
     }
 
     private function dateValue(mixed $value): string

@@ -55,6 +55,12 @@ test('daftar permintaan custom bisa dicari dan difilter berdasarkan persetujuan'
             ->where('requests.total', 1)
             ->where('requests.data.0.requestNumber', $pending->request_number)
             ->where('requests.data.0.approvalLabel', 'Menunggu persetujuan admin'));
+
+    // Cari dan filter digabung: nomor CST yang cocok tetap disaring persetujuannya.
+    $this->get(route('admin.custom-requests.index', ['q' => 'CST-2026010', 'persetujuan' => 'menunggu']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('requests.total', 1)
+            ->where('requests.data.0.requestNumber', $pending->request_number));
 });
 
 test('detail permintaan menampilkan data lengkap dan gambar referensi', function () {
