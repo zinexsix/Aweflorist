@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import AdminPage from '@/components/admin/admin-page';
+import OrderStatusForm from '@/components/admin/order-status-form';
 import StatusBadge from '@/components/admin/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -50,7 +51,7 @@ function Detail({
  * US-22 (Nabila) menambah formulir status, US-26 (Nabila) menambah bagian pembayaran,
  * masing-masing di bawah penandanya.
  */
-export default function OrderShow({ order }: Props) {
+export default function OrderShow({ order, statuses }: Props) {
     const followUpMessage = `Halo ${order.customer.name}, kami dari AweFlorist ingin mengonfirmasi pesanan nomor ${order.orderNumber}.`;
 
     return (
@@ -107,6 +108,12 @@ export default function OrderShow({ order }: Props) {
                             </dl>
 
                             {/* US-22: form status */}
+                            <OrderStatusForm
+                                key={order.status.value}
+                                orderNumber={order.orderNumber}
+                                current={order.status}
+                                statuses={statuses}
+                            />
                         </CardContent>
                     </Card>
 
