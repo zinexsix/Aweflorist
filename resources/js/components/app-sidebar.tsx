@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     Package,
     ReceiptText,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -22,6 +23,7 @@ import {
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as customRequestsIndex } from '@/routes/admin/custom-requests';
+import { index as customersIndex } from '@/routes/admin/customers';
 import { index as eventsIndex } from '@/routes/admin/events';
 import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
@@ -67,6 +69,11 @@ const mainNavItems: NavItem[] = [
     // US-25 Prety: Stok
     // US-26 Nabila: Pembayaran (bagian dari detail pesanan)
     // US-27 Nabila: Pelanggan
+    {
+        title: 'Pelanggan',
+        href: customersIndex(),
+        icon: Users,
+    },
 ];
 
 export function AppSidebar() {

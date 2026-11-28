@@ -151,3 +151,30 @@ export type AdminCustomRequestDetail = {
 // US-26 Nabila: pembayaran
 
 // US-27 Nabila: pelanggan
+export type AdminCustomerRow = {
+    id: number;
+    name: string;
+    phone: string;
+    ordersCount: number;
+    /** Total pesanan yang tidak dibatalkan */
+    ordersTotal: number;
+    /** ISO 8601 */
+    lastOrderAt: string | null;
+};
+
+export type AdminCustomerDetail = {
+    id: number;
+    name: string;
+    phone: string;
+    email: string | null;
+    notes: string | null;
+    orders: AdminOrderRow[];
+    customRequests: {
+        requestNumber: string;
+        createdAt: string | null;
+        bouquetType: string;
+        budget: number;
+        approvalStatus: string;
+        approvalLabel: string;
+    }[];
+};
