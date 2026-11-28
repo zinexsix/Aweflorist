@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomRequestController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
@@ -44,6 +45,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::patch('custom/{customRequest}/persetujuan', [CustomRequestController::class, 'approval'])->name('custom-requests.approval');
 
     // --- US-27 Nabila: pelanggan ---
+    Route::get('pelanggan', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('pelanggan/{customer}', [CustomerController::class, 'show'])->name('customers.show');
 
     // --- US-25 Prety: stok ---
 
