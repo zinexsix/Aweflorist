@@ -58,12 +58,93 @@ export type AdminEventRow = {
 };
 
 // US-21 Suci: pesanan
+export type AdminOrderRow = {
+    orderNumber: string;
+    /** ISO 8601 */
+    createdAt: string | null;
+    /** YYYY-MM-DD */
+    neededAt: string | null;
+    customerName: string;
+    customerPhone: string;
+    itemsSummary: string;
+    /** `null` = harga dikonfirmasi admin */
+    totalAmount: number | null;
+    status: Option;
+    paymentStatus: Option;
+};
+
+export type AdminOrderItem = {
+    id: number;
+    name: string;
+    unitPrice: number | null;
+    quantity: number;
+    subtotal: number | null;
+    productSlug: string | null;
+    productActive: boolean | null;
+};
+
+export type AdminOrderDetail = {
+    orderNumber: string;
+    createdAt: string | null;
+    neededAt: string | null;
+    notes: string | null;
+    totalAmount: number | null;
+    status: Option;
+    paymentStatus: Option;
+    needsFollowUp: boolean;
+    customer: {
+        id: number;
+        name: string;
+        phone: string;
+        email: string | null;
+    };
+    items: AdminOrderItem[];
+};
 
 // US-22 Nabila: status pesanan
 
 // US-23 Suci: dashboard
+export type AdminDashboardStats = {
+    ordersByStatus: (Option & { count: number })[];
+    needsFollowUp: number;
+    unpaid: number;
+    customPending: number;
+    ordersThisMonth: number;
+};
 
 // US-24 Prety: permintaan custom
+export type AdminCustomRequestRow = {
+    id: number;
+    requestNumber: string;
+    customerName: string;
+    bouquetType: string;
+    budget: number;
+    neededAt: string;
+    createdAt: string;
+    approvalStatus: string;
+    approvalLabel: string;
+};
+
+export type AdminCustomRequestDetail = {
+    requestNumber: string;
+    customerName: string;
+    customerPhone: string;
+    customerEmail: string | null;
+    whatsappUrl: string;
+    bouquetType: string;
+    budget: number;
+    themeColor: string;
+    neededAt: string;
+    notes: string | null;
+    productName: string | null;
+    referenceImageUrl: string | null;
+    status: string;
+    statusLabel: string;
+    approvalStatus: string;
+    approvalLabel: string;
+    approvedAt: string | null;
+    approvalNote: string | null;
+};
 
 // US-25 Prety: stok
 export type AdminStockRow = {
@@ -85,5 +166,44 @@ export type AdminStockMovement = {
 };
 
 // US-26 Nabila: pembayaran
+export type AdminPayment = {
+    id: number;
+    amount: number;
+    /** YYYY-MM-DD */
+    paidAt: string | null;
+    method: Option;
+    isVerified: boolean;
+    /** ISO 8601 */
+    verifiedAt: string | null;
+    notes: string | null;
+    recordedBy: string | null;
+};
 
 // US-27 Nabila: pelanggan
+export type AdminCustomerRow = {
+    id: number;
+    name: string;
+    phone: string;
+    ordersCount: number;
+    /** Total pesanan yang tidak dibatalkan */
+    ordersTotal: number;
+    /** ISO 8601 */
+    lastOrderAt: string | null;
+};
+
+export type AdminCustomerDetail = {
+    id: number;
+    name: string;
+    phone: string;
+    email: string | null;
+    notes: string | null;
+    orders: AdminOrderRow[];
+    customRequests: {
+        requestNumber: string;
+        createdAt: string | null;
+        bouquetType: string;
+        budget: number;
+        approvalStatus: string;
+        approvalLabel: string;
+    }[];
+};
