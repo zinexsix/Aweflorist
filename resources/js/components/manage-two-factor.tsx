@@ -60,7 +60,7 @@ export default function ManageTwoFactor(props: Props) {
                     </p>
 
                     <div className="relative inline">
-                        <Form action={disable()}>
+                        <Form {...disable.form()}>
                             {({ processing }) => (
                                 <Button
                                     variant="destructive"
@@ -96,7 +96,7 @@ export default function ManageTwoFactor(props: Props) {
                             </Button>
                         ) : (
                             <Form
-                                action={enable()}
+                                {...enable.form()}
                                 onSuccess={() => setShowSetupModal(true)}
                             >
                                 {({ processing }) => (

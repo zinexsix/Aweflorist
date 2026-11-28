@@ -156,7 +156,7 @@ function TwoFactorVerificationStep({
 
     return (
         <Form
-            action={confirm()}
+            {...confirm.form()}
             onSuccess={() => onClose()}
             resetOnError
             resetOnSuccess

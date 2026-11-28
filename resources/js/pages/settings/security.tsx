@@ -36,7 +36,7 @@ export default function Security(props: Props) {
                 />
 
                 <Form
-                    action={SecurityController.update()}
+                    {...SecurityController.update.form()}
                     options={{
                         preserveScroll: true,
                     }}

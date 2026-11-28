@@ -23,6 +23,7 @@ class StockController extends Controller
 
         $products = Product::query()
             ->with('category:id,name')
+            ->where('is_active', true)
             ->when($q !== null, fn ($query) => $query->where('name', 'like', '%'.addcslashes($q, '%_\\').'%'))
             ->orderBy('name')
             ->paginate(15)
