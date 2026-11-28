@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-
 class OrderController extends Controller
 {
     public function index(Request $request): Response
