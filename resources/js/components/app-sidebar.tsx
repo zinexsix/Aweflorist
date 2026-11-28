@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     CalendarDays,
+    Flower2,
     FolderTree,
     LayoutGrid,
     Package,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as categoriesIndex } from '@/routes/admin/categories';
+import { index as customRequestsIndex } from '@/routes/admin/custom-requests';
 import { index as eventsIndex } from '@/routes/admin/events';
 import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
@@ -57,6 +59,11 @@ const mainNavItems: NavItem[] = [
     // US-22 Nabila: Status pesanan (bagian dari detail pesanan)
     // US-23 Suci: Dashboard (sudah tersedia)
     // US-24 Prety: Buket Custom
+    {
+        title: 'Buket Custom',
+        href: customRequestsIndex(),
+        icon: Flower2,
+    },
     // US-25 Prety: Stok
     // US-26 Nabila: Pembayaran (bagian dari detail pesanan)
     // US-27 Nabila: Pelanggan
