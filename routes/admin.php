@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\StockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
@@ -55,6 +56,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('pelanggan/{customer}', [CustomerController::class, 'show'])->name('customers.show');
 
     // --- US-25 Prety: stok ---
+    Route::get('stok', [StockController::class, 'index'])->name('stock.index');
+    Route::post('produk/{product}/stok', [StockController::class, 'store'])->name('stock.store');
 
     Route::get('/', DashboardController::class)->name('dashboard');
 });

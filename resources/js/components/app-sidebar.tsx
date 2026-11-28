@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
+    Boxes,
     CalendarDays,
     Flower2,
     FolderTree,
@@ -27,6 +28,7 @@ import { index as customersIndex } from '@/routes/admin/customers';
 import { index as eventsIndex } from '@/routes/admin/events';
 import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
+import { index as stockIndex } from '@/routes/admin/stock';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -67,6 +69,11 @@ const mainNavItems: NavItem[] = [
         icon: Flower2,
     },
     // US-25 Prety: Stok
+    {
+        title: 'Stok',
+        href: stockIndex(),
+        icon: Boxes,
+    },
     // US-26 Nabila: Pembayaran (bagian dari detail pesanan)
     // US-27 Nabila: Pelanggan
     {
