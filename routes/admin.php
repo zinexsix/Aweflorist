@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::patch('pesanan/{order}/status', OrderStatusController::class)->name('orders.status');
 
     // --- US-26 Nabila: pembayaran ---
+    Route::post('pesanan/{order}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
+    Route::patch('pembayaran/{payment}/verifikasi', [PaymentController::class, 'verify'])->name('payments.verify');
+    Route::patch('pesanan/{order}/status-pembayaran', [PaymentController::class, 'updateStatus'])->name('orders.payment-status');
 
     // --- US-24 Prety: permintaan custom ---
     Route::get('custom', [CustomRequestController::class, 'index'])->name('custom-requests.index');

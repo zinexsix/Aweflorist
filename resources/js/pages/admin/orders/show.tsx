@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import AdminPage from '@/components/admin/admin-page';
+import OrderPayments from '@/components/admin/order-payments';
 import OrderStatusForm from '@/components/admin/order-status-form';
 import StatusBadge from '@/components/admin/status-badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -22,11 +23,14 @@ import {
     index as ordersIndex,
     show as ordersShow,
 } from '@/routes/admin/orders';
-import type { AdminOrderDetail, Option } from '@/types/admin';
+import type { AdminOrderDetail, AdminPayment, Option } from '@/types/admin';
 
 type Props = {
     order: AdminOrderDetail;
     statuses: Option[];
+    payments: AdminPayment[];
+    paymentMethods: Option[];
+    paymentStatuses: Option[];
 };
 
 function Detail({
@@ -51,7 +55,13 @@ function Detail({
  * US-22 (Nabila) menambah formulir status, US-26 (Nabila) menambah bagian pembayaran,
  * masing-masing di bawah penandanya.
  */
-export default function OrderShow({ order, statuses }: Props) {
+export default function OrderShow({
+    order,
+    statuses,
+    payments,
+    paymentMethods,
+    paymentStatuses,
+}: Props) {
     const followUpMessage = `Halo ${order.customer.name}, kami dari AweFlorist ingin mengonfirmasi pesanan nomor ${order.orderNumber}.`;
 
     return (
@@ -178,6 +188,16 @@ export default function OrderShow({ order, statuses }: Props) {
                     </Card>
 
                     {/* US-26: pembayaran */}
+                    <OrderPayments
+                        key={order.paymentStatus.value}
+                        orderNumber={order.orderNumber}
+                        orderTotal={order.totalAmount}
+                        isCancelled={order.status.value === 'dibatalkan'}
+                        currentStatus={order.paymentStatus}
+                        payments={payments}
+                        paymentMethods={paymentMethods}
+                        paymentStatuses={paymentStatuses}
+                    />
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-6">

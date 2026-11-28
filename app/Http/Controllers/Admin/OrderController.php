@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Support\EnumOptions;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,6 +89,20 @@ class OrderController extends Controller
                 ])->all(),
             ],
             'statuses' => EnumOptions::from(OrderStatus::class),
+            // US-26 Nabila: pembayaran
+            'payments' => $order->payments()->with('recorder:id,name')->oldest('paid_at')->oldest('id')->get()
+                ->map(fn (Payment $payment): array => [
+                    'id' => $payment->id,
+                    'amount' => (int) $payment->amount,
+                    'paidAt' => self::date($payment->paid_at),
+                    'method' => self::option($payment->method),
+                    'isVerified' => $payment->is_verified,
+                    'verifiedAt' => self::dateTime($payment->verified_at),
+                    'notes' => $payment->notes,
+                    'recordedBy' => $payment->recorder?->name,
+                ])->all(),
+            'paymentMethods' => EnumOptions::from(PaymentMethod::class),
+            'paymentStatuses' => EnumOptions::from(PaymentStatus::class),
         ]);
     }
 
@@ -142,7 +158,7 @@ class OrderController extends Controller
      */
     private static function option(mixed $status): array
     {
-        return $status instanceof OrderStatus || $status instanceof PaymentStatus
+        return $status instanceof OrderStatus || $status instanceof PaymentStatus || $status instanceof PaymentMethod
             ? ['value' => $status->value, 'label' => $status->label()]
             : ['value' => (string) $status, 'label' => (string) $status];
     }
@@ -150,6 +166,11 @@ class OrderController extends Controller
     private static function money(mixed $amount): ?int
     {
         return $amount === null ? null : (int) $amount;
+    }
+
+    private static function dateTime(mixed $date): ?string
+    {
+        return $date instanceof CarbonInterface ? $date->toIso8601String() : null;
     }
 
     private static function date(mixed $date): ?string

@@ -149,6 +149,18 @@ export type AdminCustomRequestDetail = {
 // US-25 Prety: stok
 
 // US-26 Nabila: pembayaran
+export type AdminPayment = {
+    id: number;
+    amount: number;
+    /** YYYY-MM-DD */
+    paidAt: string | null;
+    method: Option;
+    isVerified: boolean;
+    /** ISO 8601 */
+    verifiedAt: string | null;
+    notes: string | null;
+    recordedBy: string | null;
+};
 
 // US-27 Nabila: pelanggan
 export type AdminCustomerRow = {
