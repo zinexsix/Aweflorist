@@ -74,6 +74,18 @@ test('admin dapat mengurangi stok dan riwayat mencatat stok setelah perubahan', 
             ->where('movements.0.stockAfter', 11));
 });
 
+test('halaman stok hanya menampilkan produk aktif', function () {
+    $this->actingAs(User::factory()->create());
+
+    Product::factory()->create(['name' => 'Buket Stok Aktif', 'is_active' => true]);
+    Product::factory()->create(['name' => 'Buket Stok Nonaktif', 'is_active' => false]);
+
+    $this->get(route('admin.stock.index', ['q' => 'Buket Stok']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('products.total', 1)
+            ->where('products.data.0.name', 'Buket Stok Aktif'));
+});
+
 test('stok tidak boleh menjadi negatif', function () {
     $product = Product::factory()->create(['stock' => 2]);
 
