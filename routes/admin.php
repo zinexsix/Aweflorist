@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CustomRequestController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
 
     // --- US-22 Nabila: status pesanan ---
+    Route::patch('pesanan/{order}/status', OrderStatusController::class)->name('orders.status');
 
     // --- US-26 Nabila: pembayaran ---
 
