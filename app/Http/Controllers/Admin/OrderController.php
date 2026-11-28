@@ -15,10 +15,6 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * Daftar dan detail pesanan di panel admin (US-21).
- * Status pesanan diubah di US-22, pembayaran dicatat di US-26.
- */
 class OrderController extends Controller
 {
     public function index(Request $request): Response
