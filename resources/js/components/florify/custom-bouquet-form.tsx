@@ -1,10 +1,12 @@
 import { Form } from '@inertiajs/react';
+import { useState } from 'react';
 import { BrandButton } from '@/components/florify/brand-button';
 import { FormField } from '@/components/florify/form-field';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/custom';
 
 const MIN_BUDGET = 10000;
+const MAX_CARD_MESSAGE = 200;
 
 /** Tanggal hari ini dalam format YYYY-MM-DD untuk atribut min input date. */
 function todayIso(): string {
@@ -32,6 +34,8 @@ export function CustomBouquetForm({
     reference?: { slug: string; name: string } | null;
     className?: string;
 }) {
+    const [cardLength, setCardLength] = useState(0);
+
     return (
         <Form
             {...store.form()}
@@ -50,6 +54,7 @@ export function CustomBouquetForm({
                         />
                     )}
 
+                    {/* Urutan mengikuti formulir kertas AweFlorist (doc/revisi/REVISI_FORM_CUSTOM.md). */}
                     <FormField label="Nama" required error={errors.name}>
                         {(field) => (
                             <input
@@ -59,24 +64,6 @@ export function CustomBouquetForm({
                                 autoComplete="name"
                                 maxLength={100}
                                 placeholder="Nama lengkap"
-                            />
-                        )}
-                    </FormField>
-
-                    <FormField
-                        label="Nomor WhatsApp"
-                        required
-                        hint="Contoh: 0812-3456-7890"
-                        error={errors.phone}
-                    >
-                        {(field) => (
-                            <input
-                                {...field}
-                                type="tel"
-                                inputMode="tel"
-                                autoComplete="tel"
-                                name="phone"
-                                placeholder="0812-3456-7890"
                             />
                         )}
                     </FormField>
@@ -105,9 +92,76 @@ export function CustomBouquetForm({
                     </FormField>
 
                     <FormField
-                        label="Anggaran (Rp)"
+                        label="Warna wrapping"
                         required
-                        hint="Perkiraan anggaran Anda. Harga akhir dikonfirmasi admin."
+                        error={errors.theme_color}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                type="text"
+                                name="theme_color"
+                                maxLength={100}
+                                placeholder="Contoh: putih, biru pastel"
+                            />
+                        )}
+                    </FormField>
+
+                    <FormField
+                        label="Tanggal ambil"
+                        required
+                        error={errors.needed_at}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                type="date"
+                                name="needed_at"
+                                min={todayIso()}
+                            />
+                        )}
+                    </FormField>
+
+                    <FormField
+                        label="Nomor WhatsApp"
+                        required
+                        hint="Contoh: 0812-3456-7890"
+                        error={errors.phone}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                type="tel"
+                                inputMode="tel"
+                                autoComplete="tel"
+                                name="phone"
+                                placeholder="0812-3456-7890"
+                            />
+                        )}
+                    </FormField>
+
+                    <FormField
+                        label="Pesan kartu ucapan"
+                        hint={`Boleh dikosongkan. ${cardLength}/${MAX_CARD_MESSAGE} huruf.`}
+                        error={errors.card_message}
+                    >
+                        {(field) => (
+                            <textarea
+                                {...field}
+                                name="card_message"
+                                rows={3}
+                                maxLength={MAX_CARD_MESSAGE}
+                                placeholder="Contoh: Happy Graduation, Fina!"
+                                onChange={(event) =>
+                                    setCardLength(event.target.value.length)
+                                }
+                            />
+                        )}
+                    </FormField>
+                    <FormField
+                        label="Perkiraan anggaran (Rp)"
+                        required
+                        hint="Total harga, DP, dan sisa pembayaran dikonfirmasi admin."
                         error={errors.budget}
                     >
                         {(field) => (
@@ -124,37 +178,6 @@ export function CustomBouquetForm({
                     </FormField>
 
                     <FormField
-                        label="Warna atau tema"
-                        required
-                        error={errors.theme_color}
-                    >
-                        {(field) => (
-                            <input
-                                {...field}
-                                type="text"
-                                name="theme_color"
-                                maxLength={100}
-                                placeholder="Contoh: biru pastel, tema wisuda"
-                            />
-                        )}
-                    </FormField>
-
-                    <FormField
-                        label="Tanggal dibutuhkan"
-                        required
-                        error={errors.needed_at}
-                    >
-                        {(field) => (
-                            <input
-                                {...field}
-                                type="date"
-                                name="needed_at"
-                                min={todayIso()}
-                            />
-                        )}
-                    </FormField>
-
-                    <FormField
                         label="Catatan tambahan"
                         hint="Maksimal 500 huruf. Boleh dikosongkan."
                         error={errors.notes}
@@ -165,7 +188,7 @@ export function CustomBouquetForm({
                                 name="notes"
                                 rows={4}
                                 maxLength={500}
-                                placeholder="Jenis bunga favorit, ucapan di kartu, dan permintaan lain"
+                                placeholder="Jenis bunga favorit dan permintaan lain"
                             />
                         )}
                     </FormField>

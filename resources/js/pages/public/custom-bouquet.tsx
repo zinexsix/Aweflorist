@@ -56,8 +56,8 @@ export default function CustomBouquet({
                         </h2>
                         <ol className="flex list-decimal flex-col gap-2 pl-5 text-[0.9375rem] leading-relaxed text-ink-muted marker:font-semibold marker:text-brand-700">
                             <li>
-                                Isi formulir: acara (wisuda atau other
-                                occasion), warna, dan anggaran.
+                                Isi formulir: jenis buket, warna wrapping,
+                                tanggal ambil, dan pesan kartu ucapan.
                             </li>
                             <li>
                                 Permintaan tersimpan dengan nomor CST dan
