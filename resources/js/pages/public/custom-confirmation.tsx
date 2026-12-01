@@ -35,8 +35,48 @@ export default function CustomConfirmation({
     const [copied, copy] = useClipboard();
     const isCopied = copied === customRequest.requestNumber;
 
-    const details = [
+    const pricePending = customRequest.totalPrice == null;
+    const waitingForAdmin = 'Menunggu konfirmasi admin';
+
+    const details: { label: string; value: string; full?: boolean }[] = [
         { label: 'Nama', value: customRequest.customerName },
+        {
+            label: 'Tanggal pesan',
+            value: formatIndoDate(customRequest.orderDate),
+        },
+        { label: 'Jenis buket', value: customRequest.bouquetType },
+        { label: 'Warna wrapping', value: customRequest.themeColor },
+        {
+            label: 'Total harga',
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.totalPrice as number),
+        },
+        {
+            label: 'DP',
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.downPayment ?? 0),
+        },
+        {
+            label: 'Sisa pembayaran',
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.remainingPayment ?? 0),
+        },
+        {
+            label: 'Tanggal ambil',
+            value: formatIndoDate(customRequest.neededAt),
+        },
+        ...(customRequest.cardMessage
+            ? [
+                  {
+                      label: 'Pesan kartu ucapan',
+                      value: customRequest.cardMessage,
+                      full: true,
+                  },
+              ]
+            : []),
         ...(customRequest.referenceProductName
             ? [
                   {
@@ -45,12 +85,9 @@ export default function CustomConfirmation({
                   },
               ]
             : []),
-        { label: 'Jenis buket', value: customRequest.bouquetType },
-        { label: 'Anggaran', value: formatRupiah(customRequest.budget) },
-        { label: 'Warna atau tema', value: customRequest.themeColor },
         {
-            label: 'Tanggal dibutuhkan',
-            value: formatIndoDate(customRequest.neededAt),
+            label: 'Perkiraan anggaran',
+            value: formatRupiah(customRequest.budget),
         },
         { label: 'Status', value: customRequest.statusLabel },
         { label: 'Persetujuan', value: customRequest.approvalLabel },
@@ -103,12 +140,16 @@ export default function CustomConfirmation({
                                 {details.map((item) => (
                                     <div
                                         key={item.label}
-                                        className="flex flex-col gap-1"
+                                        className={
+                                            item.full
+                                                ? 'flex flex-col gap-1 sm:col-span-2'
+                                                : 'flex flex-col gap-1'
+                                        }
                                     >
                                         <dt className="font-semibold text-ink-subtle">
                                             {item.label}
                                         </dt>
-                                        <dd className="text-base text-ink">
+                                        <dd className="text-base whitespace-pre-line text-ink">
                                             {item.value}
                                         </dd>
                                     </div>

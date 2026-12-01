@@ -77,12 +77,21 @@ export type CustomRequestSummary = {
     bouquetType: string;
     budget: number;
     themeColor: string;
-    /** Tanggal dibutuhkan, format YYYY-MM-DD. */
+    /** Tanggal pesan, format YYYY-MM-DD, dari created_at. */
+    orderDate: string;
+    /** Tanggal ambil, format YYYY-MM-DD. */
     neededAt: string;
+    /** Pesan kartu ucapan dari pelanggan. */
+    cardMessage: string | null;
     notes: string | null;
     referenceProductName: string | null;
     hasReferenceImage: boolean;
     statusLabel: string;
     /** Persetujuan admin (custom_requests.approval_status). */
     approvalLabel: string;
+    /** Total harga yang disepakati admin, `null` selama belum disetujui. */
+    totalPrice: number | null;
+    downPayment: number | null;
+    /** Sisa pembayaran dihitung backend; `null` jika total harga belum ada. */
+    remainingPayment: number | null;
 };

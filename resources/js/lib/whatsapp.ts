@@ -3,6 +3,10 @@ import type { CustomRequestSummary, OrderSummary, Product } from '@/types';
 import { formatPrice, formatRupiah } from '@/lib/format';
 
 function formatIndoDate(isoDate: string): string {
+    if (!isoDate) {
+        return '-';
+    }
+
     return new Intl.DateTimeFormat('id-ID', {
         dateStyle: 'long',
     }).format(new Date(`${isoDate}T00:00:00`));
@@ -79,14 +83,21 @@ export function customRequestFollowUpMessage(
     const lines = [
         `Halo ${site.name}, saya sudah mengirim permintaan buket custom nomor ${request.requestNumber}.`,
         `• Nama: ${request.customerName}`,
-        ...(request.referenceProductName
-            ? [`• Model acuan: ${request.referenceProductName}`]
-            : []),
+        `• Tanggal pesan: ${formatIndoDate(request.orderDate)}`,
         `• Jenis buket: ${request.bouquetType}`,
-        `• Anggaran: ${formatRupiah(request.budget)}`,
-        `• Warna/tema: ${request.themeColor}`,
-        `• Tanggal dibutuhkan: ${formatIndoDate(request.neededAt)}`,
+        `• Warna wrapping: ${request.themeColor}`,
+        `• Tanggal ambil: ${formatIndoDate(request.neededAt)}`,
     ];
+
+    if (request.cardMessage) {
+        lines.push(`• Pesan kartu ucapan: ${request.cardMessage}`);
+    }
+
+    if (request.referenceProductName) {
+        lines.push(`• Model acuan: ${request.referenceProductName}`);
+    }
+
+    lines.push(`• Perkiraan anggaran: ${formatRupiah(request.budget)}`);
 
     if (request.notes) {
         lines.push(`• Catatan: ${request.notes}`);
