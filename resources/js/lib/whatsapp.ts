@@ -23,7 +23,7 @@ export function whatsappUrl(message: string): string {
 
 export const generalInquiryMessage = `Halo ${site.name}, saya ingin bertanya tentang rangkaian bunga.`;
 
-export const customBouquetMessage = `Halo ${site.name}, saya ingin konsultasi buket custom.\n• Acara:\n• Warna/tema:\n• Anggaran:\n• Tanggal kebutuhan:`;
+export const customBouquetMessage = `Halo ${site.name}, saya ingin konsultasi buket custom.\n• Jenis buket:\n• Warna wrapping:\n• Tanggal ambil:\n• Pesan kartu ucapan:\n• Perkiraan anggaran:`;
 
 export function productOrderMessage(product: Product, note?: string): string {
     const lines = [
@@ -79,14 +79,19 @@ export function customRequestFollowUpMessage(
     const lines = [
         `Halo ${site.name}, saya sudah mengirim permintaan buket custom nomor ${request.requestNumber}.`,
         `• Nama: ${request.customerName}`,
+        `• Tanggal pesan: ${formatIndoDate(request.orderDate)}`,
+        `• Jenis buket: ${request.bouquetType}`,
+        `• Warna wrapping: ${request.themeColor}`,
+        `• Tanggal ambil: ${formatIndoDate(request.neededAt)}`,
+        `• Perkiraan anggaran: ${formatRupiah(request.budget)}`,
         ...(request.referenceProductName
             ? [`• Model acuan: ${request.referenceProductName}`]
             : []),
-        `• Jenis buket: ${request.bouquetType}`,
-        `• Anggaran: ${formatRupiah(request.budget)}`,
-        `• Warna/tema: ${request.themeColor}`,
-        `• Tanggal dibutuhkan: ${formatIndoDate(request.neededAt)}`,
     ];
+
+    if (request.cardMessage) {
+        lines.push(`• Pesan kartu ucapan: ${request.cardMessage}`);
+    }
 
     if (request.notes) {
         lines.push(`• Catatan: ${request.notes}`);

@@ -35,8 +35,42 @@ export default function CustomConfirmation({
     const [copied, copy] = useClipboard();
     const isCopied = copied === customRequest.requestNumber;
 
+    const pending = 'Menunggu konfirmasi admin';
+    const rupiahOrPending = (value: number | null) =>
+        value === null ? pending : formatRupiah(value);
+
+    // Urutan mengikuti formulir kertas AweFlorist (doc/revisi/REVISI_FORM_CUSTOM.md).
     const details = [
         { label: 'Nama', value: customRequest.customerName },
+        {
+            label: 'Tanggal pesan',
+            value: formatIndoDate(customRequest.orderDate),
+        },
+        { label: 'Jenis buket', value: customRequest.bouquetType },
+        { label: 'Warna wrapping', value: customRequest.themeColor },
+        {
+            label: 'Total harga',
+            value: rupiahOrPending(customRequest.totalPrice),
+        },
+        {
+            label: 'DP',
+            value:
+                customRequest.totalPrice === null
+                    ? pending
+                    : formatRupiah(customRequest.downPayment ?? 0),
+        },
+        {
+            label: 'Sisa pembayaran',
+            value: rupiahOrPending(customRequest.remainingPayment),
+        },
+        {
+            label: 'Tanggal ambil',
+            value: formatIndoDate(customRequest.neededAt),
+        },
+        {
+            label: 'Perkiraan anggaran',
+            value: formatRupiah(customRequest.budget),
+        },
         ...(customRequest.referenceProductName
             ? [
                   {
@@ -45,13 +79,6 @@ export default function CustomConfirmation({
                   },
               ]
             : []),
-        { label: 'Jenis buket', value: customRequest.bouquetType },
-        { label: 'Anggaran', value: formatRupiah(customRequest.budget) },
-        { label: 'Warna atau tema', value: customRequest.themeColor },
-        {
-            label: 'Tanggal dibutuhkan',
-            value: formatIndoDate(customRequest.neededAt),
-        },
         { label: 'Status', value: customRequest.statusLabel },
         { label: 'Persetujuan', value: customRequest.approvalLabel },
         ...(customRequest.hasReferenceImage
@@ -114,6 +141,17 @@ export default function CustomConfirmation({
                                     </div>
                                 ))}
                             </dl>
+
+                            {customRequest.cardMessage && (
+                                <div className="mt-5 rounded-xl border border-line px-4 py-3 text-sm">
+                                    <p className="font-semibold text-ink-subtle">
+                                        Pesan kartu ucapan
+                                    </p>
+                                    <p className="mt-1 text-base leading-relaxed whitespace-pre-line text-ink">
+                                        {customRequest.cardMessage}
+                                    </p>
+                                </div>
+                            )}
 
                             {customRequest.notes && (
                                 <p className="mt-5 rounded-xl bg-brand-100 px-4 py-3 text-sm leading-relaxed text-ink">
