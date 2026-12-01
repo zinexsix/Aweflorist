@@ -2,12 +2,13 @@
 
 Kelompok 2 (CodeHive) · MI 3B · Proyek Utama (ISY3215)
 Disusun oleh: Rofiq (Scrum Master). Product Owner: Nabilla.
-Pelaksana: Rofiq (backend), Prety, Suci, Nabila (frontend).
+Pelaksana: Rofiq (backend), Prety, Suci, Nabila (frontend), Latif (tambahan Bagian 7).
 
 > **Cara memakai dokumen ini**
 > 1. Semua pelaksana membaca **Bagian 1–3** sampai selesai.
 > 2. Cari tugasmu di **Bagian 4**.
 > 3. Ikuti **Bagian 5** untuk urutan kerja dan Git. Semua perintah Git kamu jalankan sendiri.
+> 4. **Latif:** tugasmu ada di **Bagian 7** (tombol admin di navbar dan kategori harga tetap).
 
 ---
 
@@ -155,6 +156,7 @@ Selama admin belum menyetujui, nomor 5–7 ditampilkan sebagai **"Menunggu konfi
 | Prety | Form pelanggan | `feature/prety-revisi-custom-form` | Setelah PR Rofiq di-merge |
 | Suci | Halaman konfirmasi + pesan WhatsApp lanjutan | `feature/suci-revisi-custom-konfirmasi` | Setelah PR Rofiq di-merge |
 | Nabila | Halaman detail admin + form persetujuan | `feature/nabila-revisi-custom-admin` | Setelah PR Rofiq di-merge |
+| Latif | Tombol admin di navbar + kategori harga tetap (Bagian 7) | `feature/latif-revisi-tombol-admin`, `feature/latif-revisi-kategori-harga` | Kapan saja |
 
 Prety, Suci, dan Nabila bekerja di file yang berbeda, jadi ketiganya bisa dikerjakan bersamaan.
 
@@ -295,3 +297,100 @@ keadaan (menunggu dan disetujui) di lebar 375 px dan 1440 px.
 - [ ] Data lama (tanpa kartu ucapan dan tanpa harga) tetap tampil tanpa error.
 - [ ] Semua PR di-merge ke `main` dan CI hijau.
 - [ ] Nabilla (PO) mencocokkan satu permintaan di website dengan formulir kertas, lalu menyetujuinya.
+
+---
+
+## 7. Tambahan revisi: tugas Latif
+
+Dua tambahan ini tidak berhubungan dengan form custom, jadi Latif bisa mulai kapan saja. Buat
+**dua PR terpisah** ke `main`.
+
+### 7.1 Kondisi sekarang
+
+| Permintaan | Sudah ada? | Keterangan |
+|---|---|---|
+| Tombol admin di navbar | **Belum** | `site-header.tsx` hanya berisi Beranda, Katalog, Kategori, Buket Custom, Cara Pesan, Kontak. Admin harus mengetik `/login` sendiri. |
+| Nama buket bisa diedit | **Sudah** | Admin → Produk → Ubah (`/admin/produk/{id}/ubah`), isian "Nama produk". |
+| Kategori menentukan harga | **Belum** | Kategori sekarang berupa **rentang** harga (5 kategori, misalnya "Di bawah Rp50.000"). Harga diisi per produk, lalu produk dipindah otomatis ke rentangnya (`app/Support/PriceCategory.php`). |
+
+Nama produk sekarang masih nama sementara, misalnya `Buket Rp15.000 · 01`. Setelah revisi ini,
+admin cukup memilih kategori harga dan mengganti namanya, misalnya menjadi "Buket Mawar Pink".
+
+### 7.2 Tombol admin di navbar
+
+**Branch:** `feature/latif-revisi-tombol-admin`
+**File:** `resources/js/components/florify/site-header.tsx`
+
+- Tambah tombol **"Admin"** di sisi kanan navbar (desktop) dan di menu mobile.
+- Tujuan link: `admin.dashboard` (`/admin`). Tamu otomatis diarahkan ke `/login`, dan admin yang
+  sudah login langsung masuk dashboard. Tidak perlu logika tambahan.
+- Pakai `<Link>` dengan `className={brandButtonVariants({ variant: 'outline' })}`
+  (`resources/js/components/florify/brand-button.tsx`), supaya gayanya sama dengan tombol lain.
+- Tambah satu test di `tests/Feature/PublicPagesTest.php` hanya jika perlu. Cukup cek manual: klik
+  tombol saat belum login (masuk halaman login) dan saat sudah login (masuk dashboard).
+
+**Selesai jika:** `npm run check` dan `npm run types:check` lulus, tombol terlihat dan bisa diklik
+di lebar 375 px dan 1440 px.
+
+### 7.3 Kategori harga tetap
+
+**Aturan baru:**
+
+1. Setiap kategori punya **satu harga tetap**, misalnya kategori "Buket Rp15.000" berharga Rp15.000.
+2. Produk **mengikuti harga kategorinya**. Harga tidak lagi diisi di form produk.
+3. Admin mengubah **nama buket** di form produk. Nama boleh apa saja, kategori dan harga tetap.
+4. Jika harga kategori diubah, harga semua produk di kategori itu ikut berubah. Pesanan lama tidak
+   ikut berubah karena harganya sudah disalin ke `order_items`.
+5. Kategori tanpa harga (`price = null`) berarti "harga dikonfirmasi admin", pengganti kategori Premium.
+
+**Daftar kategori baru** (dari harga yang ada di data katalog sekarang):
+
+Rp15.000, Rp35.000, Rp50.000, Rp55.000, Rp70.000, Rp75.000, Rp80.000, Rp90.000, Rp100.000,
+mulai Rp100.000, Rp110.000, Rp120.000, Rp125.000, Rp150.000, dan Premium (harga dikonfirmasi).
+Totalnya 15 kategori, dan nama tiap kategori mengikuti harganya, misalnya "Buket Rp15.000".
+
+**Branch:** `feature/latif-revisi-kategori-harga`
+
+| File | Perubahan |
+|---|---|
+| `database/migrations/2026_12_01_000002_add_price_to_categories_table.php` (baru) | Tambah `price` `decimal(12,2)` nullable dan `price_from` boolean default `false` |
+| `app/Models/Category.php` | Tambah ke `#[Fillable]` dan cast. Saat `price` atau `price_from` berubah: `$category->products()->update([...])` |
+| `app/Models/Product.php` | Ganti logika pindah-rentang di event `saving`: saat produk dibuat atau `category_id` berubah, salin `price` dan `price_from` dari kategori |
+| `app/Support/PriceCategory.php` | Hapus. Pemakaiannya diganti aturan baru di atas (cek dengan `grep -rn PriceCategory app database tests`) |
+| `resources/js/data/catalog.json` + `database/seeders/CatalogSeeder.php` | Kategori diganti 15 kategori harga tetap; setiap produk diarahkan ke kategori sesuai harganya sekarang |
+| `app/Http/Requests/Admin/CategoryRequest.php` | Aturan `price` (`nullable`, `integer`, `min:1000`, `max:100000000`) dan `price_from` (`boolean`) |
+| `app/Http/Requests/Admin/ProductRequest.php` | Hapus aturan `price` dan `price_from` |
+| `app/Http/Controllers/Admin/CategoryController.php`, `ProductController.php` | Kirim harga kategori ke halaman; simpan harga kategori |
+| `resources/js/pages/admin/categories/index.tsx` | Kolom **Harga** di tabel; isian Harga dan "Harga mulai" di form tambah dan ubah |
+| `resources/js/pages/admin/products/form.tsx` | Hapus isian Harga dan "Harga mulai". Pilihan kategori menampilkan harganya, misalnya `Buket Rp15.000 (Rp15.000)` |
+| `resources/js/types/admin.ts` | Tambah `price` dan `priceFrom` di tipe kategori admin |
+
+**Test:**
+
+- Ganti `tests/Feature/PriceCategoryTest.php` dengan test aturan baru:
+  - produk baru mendapat harga kategorinya;
+  - pindah kategori mengubah harga;
+  - mengubah harga kategori mengubah harga semua produknya;
+  - harga pesanan lama tidak berubah;
+  - `price` yang dikirim lewat form produk diabaikan.
+- Sesuaikan `tests/Feature/Admin/ProductManagementTest.php`, yang sekarang masih mengirim `price`
+  di form produk, dan tambah test harga di `tests/Feature/Admin/CategoryManagementTest.php`.
+
+**Database lokal:** data kategori berubah, jadi setelah `git pull` semua anggota menjalankan
+`php artisan migrate:fresh --seed`. Perintah ini **menghapus semua data lokal**.
+
+**Perlu dikonfirmasi PO (Nabilla):**
+
+- [ ] 15 kategori akan tampil sebagai 15 tombol filter di halaman Katalog. Diterima, atau filter
+      katalog tetap memakai rentang harga?
+- [ ] Penamaan kategori "Buket Rp15.000" sudah sesuai?
+
+**Selesai jika:** `php artisan test`, `vendor/bin/pint --test`,
+`vendor/bin/phpstan analyse --memory-limit=1G`, `npm run check`, `npm run types:check` lulus.
+Cek manual: ubah nama satu buket, ubah harga satu kategori, lalu lihat hasilnya di katalog publik.
+
+### 7.4 Kemungkinan bentrok
+
+`resources/js/types/admin.ts` juga diubah Rofiq (Bagian 4.1). Sebelum membuka PR, jalankan
+`git fetch origin && git merge origin/main`. Jika muncul konflik, simpan perubahan keduanya karena
+tipe yang diubah berbeda.
