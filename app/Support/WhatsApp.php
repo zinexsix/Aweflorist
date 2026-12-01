@@ -71,11 +71,17 @@ class WhatsApp
         $lines = [
             'Halo '.config('app.name').', saya baru mengirim permintaan buket custom nomor *'.$customRequest->request_number.'*.',
             '• Nama: '.$customRequest->customer->name,
+            '• Tanggal pesan: '.self::date($customRequest->created_at),
             '• Jenis buket: '.$customRequest->bouquet_type,
-            '• Anggaran: '.self::rupiah($customRequest->budget),
-            '• Warna/tema: '.$customRequest->theme_color,
-            '• Tanggal dibutuhkan: '.self::date($customRequest->needed_at),
+            '• Warna wrapping: '.$customRequest->theme_color,
+            '• Tanggal ambil: '.self::date($customRequest->needed_at),
+            '• Nomor WhatsApp: '.$customRequest->customer->phone,
+            '• Perkiraan anggaran: '.self::rupiah($customRequest->budget),
         ];
+
+        if ($customRequest->card_message) {
+            $lines[] = '• Pesan kartu ucapan: '.$customRequest->card_message;
+        }
 
         if ($customRequest->product !== null) {
             $lines[] = '• Model acuan: '.$customRequest->product->name;

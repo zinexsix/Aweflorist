@@ -114,7 +114,8 @@ Jika permintaan **ditolak**, `total_price` dan `down_payment` diisi `null`.
 
 ### 3.3 Props Inertia (dikirim backend, dibaca frontend)
 
-Ditambahkan ke `customRequest` di halaman `public/custom-confirmation` dan `admin/custom-requests/show`:
+Ditambahkan ke `customRequest` di halaman `public/custom-confirmation` dan ke `request` di
+`admin/custom-requests/show`. Backend mengambilnya dari `CustomRequest::orderFormProps()`:
 
 ```ts
 orderDate: string;              // 'YYYY-MM-DD', dari created_at
@@ -168,7 +169,6 @@ Prety, Suci, dan Nabila bekerja di file yang berbeda, jadi ketiganya bisa dikerj
 |---|---|
 | `database/migrations/2026_12_01_000001_add_order_form_fields_to_custom_requests_table.php` (baru) | Tambah `card_message`, `total_price`, `down_payment`; `down()` menghapus ketiganya |
 | `app/Models/CustomRequest.php` | Tambah ke `#[Fillable]`; cast `total_price` dan `down_payment` ke `decimal:2` |
-| `database/factories/CustomRequestFactory.php` | `card_message` boleh acak atau `null`; dua kolom harga `null` |
 | `app/Http/Requests/Public/StoreCustomRequestRequest.php` | Aturan `card_message` (Bagian 3.2). Ganti teks galat dan atribut `theme_color` menjadi "warna wrapping", `needed_at` menjadi "tanggal ambil", `budget` menjadi "perkiraan anggaran" |
 | `app/Http/Controllers/Public/CustomRequestController.php` | Simpan `card_message` di `saveRequest()`; tambah props Bagian 3.3 di `confirmation()` |
 | `app/Support/WhatsApp.php` (`customRequestMessage`) | Urutan baris mengikuti Bagian 3.4; tambah "Tanggal pesan" dan "Pesan kartu ucapan" (jika diisi) |
