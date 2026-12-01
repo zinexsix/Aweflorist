@@ -1,12 +1,14 @@
 import { Link, router } from '@inertiajs/react';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
+import { brandButtonVariants } from '@/components/florify/brand-button';
 import { Logo } from '@/components/florify/logo';
 import { Container } from '@/components/florify/section';
 import { WhatsAppButton } from '@/components/florify/whatsapp-button';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { custom, home, info } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as catalog } from '@/routes/catalog';
 
 type NavItem = {
@@ -79,8 +81,8 @@ export function SiteHeader() {
                                         isActive(item) ? 'page' : undefined
                                     }
                                     className={cn(
-                                        'relative inline-flex min-h-tap items-center rounded-full px-4 text-[0.9375rem] font-medium text-ink transition-colors duration-200 outline-none hover:text-brand-700 focus-visible:ring-4 focus-visible:ring-brand-700/30',
-                                        'after:absolute after:inset-x-4 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-700 after:transition-transform after:duration-200 motion-reduce:after:transition-none',
+                                        'relative inline-flex min-h-tap items-center rounded-full px-3 text-[0.9375rem] font-medium text-ink transition-colors duration-200 outline-none hover:text-brand-700 focus-visible:ring-4 focus-visible:ring-brand-700/30 xl:px-4',
+                                        'after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-700 after:transition-transform after:duration-200 motion-reduce:after:transition-none xl:after:inset-x-4',
                                         'aria-[current=page]:text-brand-700 aria-[current=page]:after:scale-x-100',
                                     )}
                                 >
@@ -92,6 +94,18 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="flex items-center gap-2">
+                    {/* Tamu diarahkan ke /login oleh middleware admin. */}
+                    <Link
+                        href={adminDashboard()}
+                        className={cn(
+                            brandButtonVariants({ variant: 'outline' }),
+                            'hidden max-xl:w-tap max-xl:px-0 lg:inline-flex',
+                        )}
+                    >
+                        <UserRound aria-hidden="true" />
+                        {/* Di bawah xl hanya ikon supaya navbar 1024 px tidak meluber. */}
+                        <span className="sr-only xl:not-sr-only">Admin</span>
+                    </Link>
                     <WhatsAppButton className="hidden sm:inline-flex">
                         Pesan Sekarang
                     </WhatsAppButton>
@@ -136,6 +150,15 @@ export function SiteHeader() {
                                     </Link>
                                 </li>
                             ))}
+                            <li>
+                                <Link
+                                    href={adminDashboard()}
+                                    onClick={() => setOpen(false)}
+                                    className="flex min-h-12 items-center rounded-xl px-3 text-base font-medium text-ink transition-colors outline-none hover:bg-brand-50 focus-visible:ring-4 focus-visible:ring-brand-700/30"
+                                >
+                                    Admin
+                                </Link>
+                            </li>
                         </ul>
                     </nav>
                     <WhatsAppButton className="mt-3 w-full sm:hidden">
