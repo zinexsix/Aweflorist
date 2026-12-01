@@ -98,6 +98,7 @@ class CustomRequestController extends Controller
                 'needed_at' => (string) $data['needed_at'],
                 'reference_image_path' => $imagePath,
                 'notes' => $data['notes'] ?? null,
+                'card_message' => $data['card_message'] ?? null,
                 'status' => CustomRequestStatus::Baru,
                 'approval_status' => CustomRequestApproval::Menunggu,
             ]);
@@ -124,6 +125,7 @@ class CustomRequestController extends Controller
                 'hasReferenceImage' => $customRequest->reference_image_path !== null,
                 'statusLabel' => $this->statusLabel($customRequest->status),
                 'approvalLabel' => $this->approvalLabel($customRequest->approval_status),
+                ...$customRequest->orderFormProps(),
             ],
         ]);
     }

@@ -144,6 +144,15 @@ export type AdminCustomRequestDetail = {
     approvalLabel: string;
     approvedAt: string | null;
     approvalNote: string | null;
+    /** Tanggal pesan (created_at), format YYYY-MM-DD. */
+    orderDate: string;
+    /** Isi kartu ucapan dari pelanggan. */
+    cardMessage: string | null;
+    /** Total harga yang disepakati admin; null selama belum disetujui. */
+    totalPrice: number | null;
+    downPayment: number | null;
+    /** totalPrice - (downPayment ?? 0); null jika totalPrice null. */
+    remainingPayment: number | null;
 };
 
 // US-25 Prety: stok

@@ -83,8 +83,12 @@ test('data valid menyimpan permintaan custom menunggu persetujuan lalu langsung 
 
     expect($message)->toContain('nomor *'.$customRequest->request_number.'*')
         ->toContain('• Jenis buket: Wisuda')
-        ->toContain('• Anggaran: Rp250.000')
-        ->toContain('• Warna/tema: Biru pastel')
+        ->toContain('• Tanggal pesan: '.now()->locale('id')->translatedFormat('j F Y'))
+        ->toContain('• Perkiraan anggaran: Rp250.000')
+        ->toContain('• Warna wrapping: Biru pastel')
+        ->toContain('• Tanggal ambil: ')
+        ->toContain('• Nomor WhatsApp: 6281234567890')
+        ->not->toContain('Pesan kartu ucapan')
         ->toContain('/buket-custom/terkirim/'.$customRequest->request_number.'?signature=');
 });
 
@@ -103,13 +107,30 @@ test('data tidak valid kembali ke formulir dan tidak menyimpan apa pun', functio
             'name' => 'Nama wajib diisi.',
             'phone' => 'Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890.',
             'bouquet_type' => 'Pilih jenis buket.',
-            'budget' => 'Anggaran minimal Rp 10.000.',
-            'theme_color' => 'Tulis warna atau tema yang diinginkan.',
-            'needed_at' => 'Tanggal dibutuhkan tidak boleh sebelum hari ini.',
+            'budget' => 'Perkiraan anggaran minimal Rp 10.000.',
+            'theme_color' => 'Tulis warna wrapping yang diinginkan.',
+            'needed_at' => 'Tanggal ambil tidak boleh sebelum hari ini.',
         ]);
 
     expect(CustomRequest::count())->toBe(0)
         ->and(Customer::count())->toBe(0);
+});
+
+test('pesan kartu ucapan tersimpan dan ikut ke WhatsApp', function () {
+    $response = $this->post(route('custom.store'), customRequestPayload([
+        'card_message' => 'Happy Graduation, Fina!',
+    ]));
+
+    expect(CustomRequest::sole()->card_message)->toBe('Happy Graduation, Fina!')
+        ->and(whatsappMessageFrom($response))->toContain('• Pesan kartu ucapan: Happy Graduation, Fina!');
+});
+
+test('pesan kartu ucapan lebih dari 200 huruf ditolak', function () {
+    $this->post(route('custom.store'), customRequestPayload([
+        'card_message' => str_repeat('a', 201),
+    ]))->assertSessionHasErrors(['card_message' => 'Pesan kartu ucapan maksimal 200 huruf.']);
+
+    expect(CustomRequest::count())->toBe(0);
 });
 
 test('jenis buket di luar daftar ditolak', function () {
@@ -187,6 +208,11 @@ test('halaman konfirmasi bertanda tangan menampilkan ringkasan permintaan', func
             ->where('customRequest.hasReferenceImage', false)
             ->where('customRequest.statusLabel', 'Baru')
             ->where('customRequest.approvalLabel', 'Menunggu persetujuan admin')
+            ->where('customRequest.orderDate', now()->toDateString())
+            ->where('customRequest.cardMessage', null)
+            ->where('customRequest.totalPrice', null)
+            ->where('customRequest.downPayment', null)
+            ->where('customRequest.remainingPayment', null)
         );
 });
 
