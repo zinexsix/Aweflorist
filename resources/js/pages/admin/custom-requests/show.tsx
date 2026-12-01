@@ -5,6 +5,7 @@ import AdminPage from '@/components/admin/admin-page';
 import StatusBadge from '@/components/admin/status-badge';
 import InputError from '@/components/input-error';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -45,7 +46,14 @@ export default function CustomRequestsShow({ request }: Props) {
         approval_status:
             request.approvalStatus === 'ditolak' ? 'ditolak' : 'disetujui',
         approval_note: request.approvalNote ?? '',
+        total_price: request.totalPrice?.toString() ?? '',
+        down_payment: request.downPayment?.toString() ?? '',
     });
+
+    const approving = form.data.approval_status === 'disetujui';
+    const total = Number(form.data.total_price) || 0;
+    const remaining = total - (Number(form.data.down_payment) || 0);
+    const pending = 'Menunggu persetujuan';
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -55,18 +63,41 @@ export default function CustomRequestsShow({ request }: Props) {
         });
     };
 
+    // Urutan mengikuti formulir kertas AweFlorist (doc/revisi/REVISI_FORM_CUSTOM.md).
     const details = [
         { label: 'Nomor permintaan', value: request.requestNumber },
-        { label: 'Pelanggan', value: request.customerName },
+        { label: 'Nama', value: request.customerName },
+        { label: 'Tanggal pesan', value: formatDate(request.orderDate) },
+        { label: 'Jenis buket', value: request.bouquetType },
+        { label: 'Warna wrapping', value: request.themeColor },
+        {
+            label: 'Total harga',
+            value:
+                request.totalPrice === null
+                    ? pending
+                    : formatRupiah(request.totalPrice),
+        },
+        {
+            label: 'DP',
+            value:
+                request.totalPrice === null
+                    ? pending
+                    : formatRupiah(request.downPayment ?? 0),
+        },
+        {
+            label: 'Sisa pembayaran',
+            value:
+                request.remainingPayment === null
+                    ? pending
+                    : formatRupiah(request.remainingPayment),
+        },
+        { label: 'Tanggal ambil', value: formatDate(request.neededAt) },
         {
             label: 'Nomor WhatsApp',
             value: request.customerPhone || '-',
         },
         { label: 'Email', value: request.customerEmail || '-' },
-        { label: 'Jenis buket', value: request.bouquetType },
-        { label: 'Anggaran', value: formatRupiah(request.budget) },
-        { label: 'Warna atau tema', value: request.themeColor },
-        { label: 'Tanggal dibutuhkan', value: formatDate(request.neededAt) },
+        { label: 'Perkiraan anggaran', value: formatRupiah(request.budget) },
         { label: 'Model acuan', value: request.productName || '-' },
         { label: 'Status', value: request.statusLabel },
     ];
@@ -92,10 +123,10 @@ export default function CustomRequestsShow({ request }: Props) {
         >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
                 <div className="grid gap-6">
-                    <section className="grid gap-4 rounded-lg border border-border bg-card p-5">
+                    <section className="grid content-start gap-4 rounded-lg border border-border bg-card p-5">
                         <div className="flex flex-wrap items-center gap-2">
                             <h2 className="text-lg font-semibold">
-                                Data permintaan
+                                Formulir Pesanan Buket
                             </h2>
                             <StatusBadge
                                 status={request.approvalStatus}
@@ -114,6 +145,16 @@ export default function CustomRequestsShow({ request }: Props) {
                                 </div>
                             ))}
                         </dl>
+                        {request.cardMessage && (
+                            <div className="grid gap-1">
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Pesan kartu ucapan
+                                </p>
+                                <p className="text-sm whitespace-pre-wrap">
+                                    {request.cardMessage}
+                                </p>
+                            </div>
+                        )}
                         {request.notes && (
                             <div className="grid gap-1">
                                 <p className="text-xs font-medium text-muted-foreground">
@@ -198,6 +239,72 @@ export default function CustomRequestsShow({ request }: Props) {
                                     message={form.errors.approval_status}
                                 />
                             </div>
+                            {approving && (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="total-price">
+                                            Total harga (Rp)
+                                        </Label>
+                                        <Input
+                                            id="total-price"
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={10000}
+                                            step={1000}
+                                            required
+                                            value={form.data.total_price}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'total_price',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            message={form.errors.total_price}
+                                        />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="down-payment">
+                                            DP (Rp){' '}
+                                            <span className="font-normal text-muted-foreground">
+                                                (boleh kosong)
+                                            </span>
+                                        </Label>
+                                        <Input
+                                            id="down-payment"
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={0}
+                                            step={1000}
+                                            value={form.data.down_payment}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'down_payment',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            message={form.errors.down_payment}
+                                        />
+                                    </div>
+                                    <p className="text-sm" aria-live="polite">
+                                        <span className="text-muted-foreground">
+                                            Sisa pembayaran:{' '}
+                                        </span>
+                                        <span
+                                            className={
+                                                remaining < 0
+                                                    ? 'font-semibold text-destructive'
+                                                    : 'font-semibold'
+                                            }
+                                        >
+                                            {formatRupiah(remaining)}
+                                        </span>
+                                    </p>
+                                </>
+                            )}
                             <div className="grid gap-2">
                                 <Label htmlFor="approval-note">
                                     Catatan{' '}
