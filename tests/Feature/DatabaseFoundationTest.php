@@ -15,7 +15,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 test('catalog seeder creates categories, events, and products', function () {
     $this->seed(CatalogSeeder::class);
 
-    expect(Category::count())->toBe(5)
+    expect(Category::count())->toBe(15)
         ->and(Event::pluck('name')->all())->toBe(['Wisuda', 'Other Occasion'])
         ->and(Product::count())->toBe(67)
         ->and(Product::featured()->count())->toBe(10)
@@ -66,8 +66,8 @@ test('product catalog array matches the frontend Product type', function () {
     expect($product->toCatalogArray())->toBe([
         'slug' => 'buket-mulai-100rb-01',
         'name' => 'Buket Pilihan Rp100.000+ · 01',
-        'category' => 'harga-di-atas-100rb',
-        'categoryName' => 'Rp100.000 ke atas',
+        'category' => 'buket-mulai-100rb',
+        'categoryName' => 'Buket mulai Rp100.000',
         'occasions' => $product->events->pluck('slug')->all(),
         'description' => 'Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.',
         'price' => 100000,

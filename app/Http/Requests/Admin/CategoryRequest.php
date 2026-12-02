@@ -37,6 +37,8 @@ class CategoryRequest extends FormRequest
                 Rule::unique('categories', 'slug')->ignore($id),
             ],
             'description' => ['nullable', 'string'],
+            'price' => ['nullable', 'integer', 'min:1000', 'max:100000000'],
+            'price_from' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -49,6 +51,8 @@ class CategoryRequest extends FormRequest
             'name' => 'nama kategori',
             'slug' => 'slug',
             'description' => 'deskripsi',
+            'price' => 'harga',
+            'price_from' => 'harga mulai',
         ];
     }
 
@@ -62,6 +66,9 @@ class CategoryRequest extends FormRequest
             'name.unique' => 'Nama kategori sudah digunakan.',
             'slug.unique' => 'Slug kategori sudah digunakan.',
             'slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.',
+            'price.integer' => 'Harga harus berupa angka.',
+            'price.min' => 'Harga minimal Rp1.000.',
+            'price.max' => 'Harga maksimal Rp100.000.000.',
         ];
     }
 
