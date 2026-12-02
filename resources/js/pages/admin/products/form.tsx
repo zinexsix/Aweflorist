@@ -14,17 +14,22 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { formatRupiah } from '@/lib/format';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import {
     index as productsIndex,
     store as productsStore,
     update as productsUpdate,
 } from '@/routes/admin/products';
-import type { AdminProductForm, Option } from '@/types/admin';
+import type {
+    AdminCategoryOption,
+    AdminProductForm,
+    Option,
+} from '@/types/admin';
 
 type Props = {
     product: AdminProductForm | null;
-    categories: Option[];
+    categories: AdminCategoryOption[];
     occasions: Option[];
 };
 
@@ -32,6 +37,14 @@ type ProductFormData = Omit<AdminProductForm, 'id' | 'image'> & {
     id: number | null;
     image: File | string | null;
 };
+
+function categoryPrice(category: AdminCategoryOption | undefined): string {
+    if (!category || category.price === null) {
+        return 'Dikonfirmasi admin';
+    }
+
+    return `${category.priceFrom ? 'Mulai ' : ''}${formatRupiah(category.price)}`;
+}
 
 export default function ProductForm({ product, categories, occasions }: Props) {
     const [preview, setPreview] = useState<string | null>(
@@ -44,8 +57,6 @@ export default function ProductForm({ product, categories, occasions }: Props) {
         slug: product?.slug ?? '',
         category_id: product?.category_id ?? categories[0]?.value ?? '',
         description: product?.description ?? '',
-        price: product?.price ?? null,
-        price_from: product?.price_from ?? false,
         image: product?.image ?? null,
         is_featured: product?.is_featured ?? false,
         is_active: product?.is_active ?? true,
@@ -175,8 +186,19 @@ export default function ProductForm({ product, categories, occasions }: Props) {
                             ))}
                         </SelectContent>
                     </Select>
-                    <p className="text-xs text-muted-foreground">
-                        Kategori harga menyesuaikan otomatis dengan harga.
+                    <p className="text-sm">
+                        <span className="text-muted-foreground">
+                            Harga mengikuti kategori:{' '}
+                        </span>
+                        <span className="font-medium">
+                            {categoryPrice(
+                                categories.find(
+                                    (category) =>
+                                        category.value ===
+                                        form.data.category_id,
+                                ),
+                            )}
+                        </span>
                     </p>
                     <InputError message={form.errors.category_id} />
                 </div>
@@ -196,27 +218,6 @@ export default function ProductForm({ product, categories, occasions }: Props) {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                        <Label htmlFor="price">Harga</Label>
-                        <Input
-                            id="price"
-                            type="number"
-                            min={1000}
-                            max={100000000}
-                            value={form.data.price ?? ''}
-                            onChange={(event) =>
-                                form.setData(
-                                    'price',
-                                    event.target.value === ''
-                                        ? null
-                                        : event.target.value,
-                                )
-                            }
-                            placeholder="Kosongkan untuk harga konfirmasi admin"
-                        />
-                        <InputError message={form.errors.price} />
-                    </div>
-
                     <div className="grid gap-2">
                         <Label htmlFor="image">Gambar produk</Label>
                         <Input
@@ -249,18 +250,6 @@ export default function ProductForm({ product, categories, occasions }: Props) {
                     <legend className="px-1 text-sm font-medium">
                         Pilihan tambahan
                     </legend>
-                    <div className="flex items-center gap-3">
-                        <Checkbox
-                            id="price_from"
-                            checked={form.data.price_from}
-                            onCheckedChange={(checked) =>
-                                form.setData('price_from', checked === true)
-                            }
-                        />
-                        <Label htmlFor="price_from">
-                            Tampilkan harga sebagai “Mulai dari”
-                        </Label>
-                    </div>
                     <div className="flex items-center gap-3">
                         <Checkbox
                             id="is_featured"

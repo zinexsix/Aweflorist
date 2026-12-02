@@ -31,8 +31,6 @@ export type AdminProductForm = {
     slug: string;
     category_id: string;
     description: string;
-    price: string | null;
-    price_from: boolean;
     image: string | null;
     is_featured: boolean;
     is_active: boolean;
@@ -46,7 +44,15 @@ export type AdminCategoryRow = {
     slug: string;
     description: string | null;
     productsCount: number;
-    isPriceCategory: boolean;
+    /** Harga semua produk di kategori ini; `null` = harga dikonfirmasi admin. */
+    price: number | null;
+    priceFrom: boolean;
+};
+
+/** Pilihan kategori di form produk, beserta harganya. */
+export type AdminCategoryOption = Option & {
+    price: number | null;
+    priceFrom: boolean;
 };
 
 export type AdminEventRow = {

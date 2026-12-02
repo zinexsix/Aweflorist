@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Event;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
@@ -102,7 +103,7 @@ test('kategori yang masih memiliki produk tidak bisa dihapus', function () {
     expect(Category::whereKey($category->id)->exists())->toBeTrue();
 });
 
-test('kategori harga bawaan tidak bisa dihapus dan slug-nya tidak berubah', function () {
+test('slug kategori tidak berubah saat namanya diganti', function () {
     $this->seed(CatalogSeeder::class);
     $category = Category::where('slug', 'harga-premium')->firstOrFail();
 
@@ -112,12 +113,45 @@ test('kategori harga bawaan tidak bisa dihapus dan slug-nya tidak berubah', func
 
     expect($category->fresh()->slug)->toBe('harga-premium');
     expect($category->fresh()->name)->toBe('Harga Premium Ubah');
+});
 
-    $this->delete(route('admin.categories.destroy', $category))
-        ->assertRedirect()
-        ->assertSessionHas('error', 'Kategori harga bawaan tidak bisa dihapus.');
+test('mengubah harga kategori mengubah harga produknya tetapi tidak pesanan lama', function () {
+    $this->seed(CatalogSeeder::class);
+    $category = Category::where('slug', 'buket-50rb')->firstOrFail();
+    $product = $category->products()->firstOrFail();
+    $item = OrderItem::factory()->create([
+        'product_id' => $product->id,
+        'unit_price_snapshot' => 50000,
+    ]);
 
-    expect(Category::whereKey($category->id)->exists())->toBeTrue();
+    $this->put(route('admin.categories.update', $category), [
+        'name' => $category->name,
+        'price' => 60000,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect((int) $category->fresh()->price)->toBe(60000)
+        ->and($category->products()->pluck('price')->map(fn ($price) => (int) $price)->unique()->all())->toBe([60000])
+        ->and((int) $item->fresh()->unit_price_snapshot)->toBe(50000);
+});
+
+test('kategori baru dengan harga dan produk barunya memakai harga itu', function () {
+    $this->post(route('admin.categories.store'), [
+        'name' => 'Buket Rp200.000',
+        'price' => 200000,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $category = Category::where('name', 'Buket Rp200.000')->firstOrFail();
+    $product = Product::factory()->create(['category_id' => $category->id, 'price' => 1000]);
+
+    expect((int) $category->price)->toBe(200000)
+        ->and((int) $product->price)->toBe(200000);
+});
+
+test('harga kategori di bawah Rp1.000 ditolak', function () {
+    $this->post(route('admin.categories.store'), [
+        'name' => 'Kategori Murah',
+        'price' => 500,
+    ])->assertSessionHasErrors(['price' => 'Harga minimal Rp1.000.']);
 });
 
 test('acara dapat dihapus beserta hubungannya dengan produk', function () {

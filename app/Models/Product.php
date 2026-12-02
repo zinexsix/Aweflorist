@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\PriceCategory;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,26 +19,17 @@ class Product extends Model
     use HasFactory;
 
     /**
-     * Kategori harga mengikuti harga produk secara otomatis setiap kali harga
-     * disimpan, selama produk memakai kategori harga (lihat PriceCategory).
+     * Produk di kategori yang punya harga selalu memakai harga kategorinya.
+     * Kategori tanpa harga (Premium) tidak mengubah harga produk.
      */
     protected static function booted(): void
     {
         static::saving(function (Product $product): void {
-            if (! $product->isDirty(['price', 'price_from', 'category_id'])) {
-                return;
-            }
+            $category = Category::query()->find($product->category_id);
 
-            $priceCategories = Category::query()->whereIn('slug', PriceCategory::SLUGS)->pluck('id', 'slug');
-
-            if (! $priceCategories->contains($product->category_id)) {
-                return;
-            }
-
-            $categoryId = $priceCategories->get(PriceCategory::slugFor($product->price, (bool) $product->price_from));
-
-            if ($categoryId !== null) {
-                $product->category_id = $categoryId;
+            if ($category?->price !== null) {
+                $product->price = $category->price;
+                $product->price_from = $category->price_from;
             }
         });
     }

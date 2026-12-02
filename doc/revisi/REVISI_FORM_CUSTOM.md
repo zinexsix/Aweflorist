@@ -341,7 +341,11 @@ di lebar 375 px dan 1440 px.
 3. Admin mengubah **nama buket** di form produk. Nama boleh apa saja, kategori dan harga tetap.
 4. Jika harga kategori diubah, harga semua produk di kategori itu ikut berubah. Pesanan lama tidak
    ikut berubah karena harganya sudah disalin ke `order_items`.
-5. Kategori tanpa harga (`price = null`) berarti "harga dikonfirmasi admin", pengganti kategori Premium.
+5. Kategori tanpa harga (`price = null`, misalnya Premium) berarti "harga dikonfirmasi admin".
+   Kategori seperti ini tidak mengubah harga produknya.
+6. Menjalankan `CatalogSeeder` ulang tidak menimpa nama buket yang sudah diganti admin. Kategori
+   rentang lama dihapus otomatis setelah kosong, jadi `migrate:fresh` tidak wajib:
+   cukup `php artisan migrate` lalu `php artisan db:seed --class=CatalogSeeder`.
 
 **Daftar kategori baru** (dari harga yang ada di data katalog sekarang):
 
@@ -376,8 +380,9 @@ Totalnya 15 kategori, dan nama tiap kategori mengikuti harganya, misalnya "Buket
 - Sesuaikan `tests/Feature/Admin/ProductManagementTest.php`, yang sekarang masih mengirim `price`
   di form produk, dan tambah test harga di `tests/Feature/Admin/CategoryManagementTest.php`.
 
-**Database lokal:** data kategori berubah, jadi setelah `git pull` semua anggota menjalankan
-`php artisan migrate:fresh --seed`. Perintah ini **menghapus semua data lokal**.
+**Database lokal:** setelah `git pull`, semua anggota menjalankan
+`php artisan migrate` lalu `php artisan db:seed --class=CatalogSeeder`. Data pesanan dan nama buket
+yang sudah diganti tetap aman.
 
 **Perlu dikonfirmasi PO (Nabilla):**
 

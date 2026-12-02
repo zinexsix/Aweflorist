@@ -26,7 +26,7 @@ class HomeController extends Controller
 
         return Inertia::render('public/home', [
             'featuredProducts' => $featuredProducts->map(fn (Product $product) => $product->toCatalogArray()),
-            'categories' => Category::query()->orderBy('id')->get()->map(fn (Category $category) => [
+            'categories' => Category::query()->byPrice()->get()->map(fn (Category $category) => [
                 'slug' => $category->slug,
                 'name' => $category->name,
                 'description' => $category->description ?? '',
