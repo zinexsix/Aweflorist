@@ -45,13 +45,32 @@ export function SiteHeader() {
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
 
     useEffect(() => {
-        if (!open) {
-            return;
-        }
-
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
+            if (event.key !== 'Escape' || event.defaultPrevented) {
+                return;
+            }
+
+            if (open) {
                 setOpen(false);
+
+                return;
+            }
+
+            // Escape di bagian halaman yang dibuka dari navbar (mis. /#kategori) kembali ke atas halaman.
+            if (window.location.hash) {
+                const reduceMotion = window.matchMedia(
+                    '(prefers-reduced-motion: reduce)',
+                ).matches;
+
+                window.history.replaceState(
+                    window.history.state,
+                    '',
+                    window.location.pathname + window.location.search,
+                );
+                window.scrollTo({
+                    top: 0,
+                    behavior: reduceMotion ? 'auto' : 'smooth',
+                });
             }
         };
 
