@@ -98,6 +98,8 @@ export type AdminOrderDetail = {
     status: Option;
     paymentStatus: Option;
     needsFollowUp: boolean;
+    /** US-31: nomor permintaan custom asal; null untuk pesanan dari katalog. */
+    customRequestNumber: string | null;
     customer: {
         id: number;
         name: string;
@@ -159,6 +161,10 @@ export type AdminCustomRequestDetail = {
     downPayment: number | null;
     /** totalPrice - (downPayment ?? 0); null jika totalPrice null. */
     remainingPayment: number | null;
+    /** US-31: nomor pesanan hasil konversi; null selama belum dikonversi. */
+    orderNumber: string | null;
+    /** US-31: disetujui, total harga terisi, dan belum dikonversi. */
+    canConvert: boolean;
 };
 
 // US-25 Prety: stok

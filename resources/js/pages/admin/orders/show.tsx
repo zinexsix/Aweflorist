@@ -19,6 +19,7 @@ import {
     customerWhatsappUrl,
 } from '@/lib/admin-format';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { show as customRequestsShow } from '@/routes/admin/custom-requests';
 import {
     index as ordersIndex,
     show as ordersShow,
@@ -151,12 +152,15 @@ export default function OrderShow({
                                                 {item.quantity} ×{' '}
                                                 {adminRupiah(item.unitPrice)}
                                             </p>
-                                            {item.productSlug === null && (
-                                                <p className="text-xs text-ink-subtle">
-                                                    Produk sudah dihapus dari
-                                                    katalog.
-                                                </p>
-                                            )}
+                                            {/* Item buket custom memang tidak punya produk katalog. */}
+                                            {item.productSlug === null &&
+                                                order.customRequestNumber ===
+                                                    null && (
+                                                    <p className="text-xs text-ink-subtle">
+                                                        Produk sudah dihapus
+                                                        dari katalog.
+                                                    </p>
+                                                )}
                                             {item.productActive === false && (
                                                 <p className="text-xs text-ink-subtle">
                                                     Produk sedang nonaktif.
@@ -243,6 +247,33 @@ export default function OrderShow({
                             </BrandButton>
                         </CardContent>
                     </Card>
+
+                    {/* US-31: asal pesanan dari buket custom */}
+                    {order.customRequestNumber !== null && (
+                        <Card className="rounded-card border-line bg-surface shadow-card">
+                            <CardHeader>
+                                <CardTitle className="font-display text-xl font-normal text-brand-900">
+                                    Asal pesanan
+                                </CardTitle>
+                                <CardDescription className="text-ink-muted">
+                                    Pesanan ini dibuat dari permintaan buket
+                                    custom.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <BrandButton asChild variant="outline">
+                                    <Link
+                                        href={customRequestsShow(
+                                            order.customRequestNumber,
+                                        )}
+                                    >
+                                        Lihat permintaan{' '}
+                                        {order.customRequestNumber}
+                                    </Link>
+                                </BrandButton>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
             </div>
         </AdminPage>
