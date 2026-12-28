@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Support\EnumOptions;
 use Carbon\CarbonInterface;
@@ -91,6 +92,16 @@ class OrderController extends Controller
                 ])->all(),
             ],
             'statuses' => EnumOptions::from(OrderStatus::class),
+            // US-32 Latif: riwayat status, terbaru di atas
+            'statusHistories' => $order->statusHistories()->with('user:id,name')->latest()->latest('id')->get()
+                ->map(fn (OrderStatusHistory $history): array => [
+                    'id' => $history->id,
+                    'from' => $history->from_status === null ? null : self::option($history->from_status),
+                    'to' => self::option($history->to_status),
+                    'note' => $history->note,
+                    'changedBy' => $history->user?->name,
+                    'createdAt' => self::dateTime($history->created_at),
+                ])->all(),
             // US-26 Nabila: pembayaran
             'payments' => $order->payments()->with('recorder:id,name')->oldest('paid_at')->oldest('id')->get()
                 ->map(fn (Payment $payment): array => [
