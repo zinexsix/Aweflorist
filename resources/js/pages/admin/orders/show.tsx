@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import AdminPage from '@/components/admin/admin-page';
 import OrderPayments from '@/components/admin/order-payments';
+import OrderStatusHistory from '@/components/admin/order-status-history';
 import OrderStatusForm from '@/components/admin/order-status-form';
 import StatusBadge from '@/components/admin/status-badge';
 import { BrandButton } from '@/components/florify/brand-button';
@@ -24,11 +25,17 @@ import {
     index as ordersIndex,
     show as ordersShow,
 } from '@/routes/admin/orders';
-import type { AdminOrderDetail, AdminPayment, Option } from '@/types/admin';
+import type {
+    AdminOrderDetail,
+    AdminOrderStatusHistory,
+    AdminPayment,
+    Option,
+} from '@/types/admin';
 
 type Props = {
     order: AdminOrderDetail;
     statuses: Option[];
+    statusHistories: AdminOrderStatusHistory[];
     payments: AdminPayment[];
     paymentMethods: Option[];
     paymentStatuses: Option[];
@@ -57,6 +64,7 @@ function Detail({
 export default function OrderShow({
     order,
     statuses,
+    statusHistories,
     payments,
     paymentMethods,
     paymentStatuses,
@@ -247,6 +255,9 @@ export default function OrderShow({
                             </BrandButton>
                         </CardContent>
                     </Card>
+
+                    {/* US-32: riwayat status, di bawah kartu Pelanggan */}
+                    <OrderStatusHistory histories={statusHistories} />
 
                     {/* US-31: asal pesanan dari buket custom */}
                     {order.customRequestNumber !== null && (

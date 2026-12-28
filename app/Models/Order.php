@@ -29,6 +29,21 @@ class Order extends Model
         ];
     }
 
+    /**
+     * Setiap pesanan baru langsung punya satu riwayat status (US-32), baik dari website
+     * maupun hasil konversi buket custom (US-31). `changed_by` kosong bila tidak ada admin login.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Order $order): void {
+            $order->statusHistories()->create([
+                'from_status' => null,
+                'to_status' => $order->order_status,
+                'changed_by' => auth()->id(),
+            ]);
+        });
+    }
+
     public function getRouteKeyName(): string
     {
         return 'order_number';
@@ -75,6 +90,14 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * @return HasMany<OrderStatusHistory, $this>
+     */
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class);
     }
 
     /**
