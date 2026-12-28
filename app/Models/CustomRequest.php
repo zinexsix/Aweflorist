@@ -68,7 +68,7 @@ class CustomRequest extends Model
      */
     public function canBeConverted(): bool
     {
-        return $this->approval_status === CustomRequestApproval::Disetujui
+        return $this->getRawOriginal('approval_status') === CustomRequestApproval::Disetujui->value
             && $this->total_price !== null
             && $this->order_id === null;
     }
