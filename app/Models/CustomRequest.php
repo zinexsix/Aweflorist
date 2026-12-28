@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['request_number', 'customer_id', 'product_id', 'budget', 'theme_color', 'bouquet_type', 'needed_at', 'reference_image_path', 'notes', 'card_message', 'total_price', 'down_payment', 'status', 'approval_status', 'approved_at', 'approval_note'])]
+#[Fillable(['request_number', 'customer_id', 'order_id', 'product_id', 'budget', 'theme_color', 'bouquet_type', 'needed_at', 'reference_image_path', 'notes', 'card_message', 'total_price', 'down_payment', 'status', 'approval_status', 'approved_at', 'approval_note'])]
 class CustomRequest extends Model
 {
     /** @use HasFactory<CustomRequestFactory> */
@@ -60,6 +60,27 @@ class CustomRequest extends Model
     public function getRouteKeyName(): string
     {
         return 'request_number';
+    }
+
+    /**
+     * Hanya permintaan yang disetujui dan sudah punya total harga yang bisa
+     * dijadikan pesanan, dan hanya satu kali (US-31, kontrak §4.5).
+     */
+    public function canBeConverted(): bool
+    {
+        return $this->approval_status === CustomRequestApproval::Disetujui
+            && $this->total_price !== null
+            && $this->order_id === null;
+    }
+
+    /**
+     * Pesanan hasil konversi (US-31); null selama belum dikonversi.
+     *
+     * @return BelongsTo<Order, $this>
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 
     /**

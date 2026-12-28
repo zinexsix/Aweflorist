@@ -68,7 +68,7 @@ class CustomRequestController extends Controller
 
     public function show(CustomRequest $customRequest): Response
     {
-        $customRequest->load(['customer', 'product']);
+        $customRequest->load(['customer', 'product', 'order:id,order_number']);
 
         $customerName = $customRequest->customer->name;
         $phone = Customer::normalizePhone($customRequest->customer->phone);
@@ -96,6 +96,9 @@ class CustomRequestController extends Controller
                 'approvalLabel' => $this->approvalLabel($customRequest->approval_status),
                 'approvedAt' => $this->dateTimeLabel($customRequest->approved_at),
                 'approvalNote' => $customRequest->approval_note,
+                // US-31: pesanan hasil konversi dan apakah tombol "Jadikan pesanan" tampil.
+                'orderNumber' => $customRequest->order?->order_number,
+                'canConvert' => $customRequest->canBeConverted(),
                 ...$customRequest->orderFormProps(),
             ],
         ]);
@@ -103,6 +106,13 @@ class CustomRequestController extends Controller
 
     public function approval(CustomRequestApprovalRequest $request, CustomRequest $customRequest): RedirectResponse
     {
+        // US-31: setelah dijadikan pesanan, keputusan dan harganya terkunci.
+        if ($customRequest->order_id !== null) {
+            return back()->withErrors([
+                'approval_status' => 'Permintaan sudah dijadikan pesanan; keputusan tidak bisa diubah.',
+            ]);
+        }
+
         $decision = CustomRequestApproval::from($request->string('approval_status')->toString());
         $note = trim($request->string('approval_note')->toString());
         $approved = $decision === CustomRequestApproval::Disetujui;

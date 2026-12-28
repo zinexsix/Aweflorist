@@ -60,7 +60,7 @@ class OrderController extends Controller
 
     public function show(Order $order): Response
     {
-        $order->load(['customer', 'items.product:id,slug,is_active']);
+        $order->load(['customer', 'items.product:id,slug,is_active', 'customRequest:id,order_id,request_number']);
 
         return Inertia::render('admin/orders/show', [
             'order' => [
@@ -72,6 +72,8 @@ class OrderController extends Controller
                 'status' => self::option($order->order_status),
                 'paymentStatus' => self::option($order->payment_status),
                 'needsFollowUp' => Order::query()->whereKey($order->getKey())->needsFollowUp()->exists(),
+                // US-31: nomor permintaan custom asal pesanan; null untuk pesanan dari katalog.
+                'customRequestNumber' => $order->customRequest?->request_number,
                 'customer' => [
                     'id' => $order->customer->id,
                     'name' => $order->customer->name,

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['order_number', 'customer_id', 'order_status', 'payment_status', 'needed_at', 'notes', 'total_amount'])]
 class Order extends Model
@@ -56,6 +57,16 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Permintaan custom asal pesanan ini (US-31); null untuk pesanan dari katalog.
+     *
+     * @return HasOne<CustomRequest, $this>
+     */
+    public function customRequest(): HasOne
+    {
+        return $this->hasOne(CustomRequest::class);
     }
 
     /**
