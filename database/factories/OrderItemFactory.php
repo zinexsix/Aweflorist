@@ -16,6 +16,12 @@ class OrderItemFactory extends Factory
     {
         return $this->afterCreating(function (OrderItem $item): void {
             $order = $item->order;
+
+            // Total kosong berarti harga dikonfirmasi lewat WhatsApp; jangan ditimpa.
+            if ($order->total_amount === null) {
+                return;
+            }
+
             $subtotals = $order->items()->pluck('subtotal');
 
             $order->update([

@@ -108,7 +108,8 @@ test('order item factory keeps the order total equal to its item subtotals', fun
 test('order factory creates an order with items and default statuses', function () {
     $order = Order::factory()
         ->has(OrderItem::factory()->count(2), 'items')
-        ->create();
+        ->create()
+        ->refresh();
 
     expect($order->items)->toHaveCount(2)
         ->and((float) $order->total_amount)->toBe((float) $order->items->sum('subtotal'))
