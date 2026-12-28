@@ -6,7 +6,7 @@ import AdminTable, {
 import FilterBar from '@/components/admin/filter-bar';
 import Pagination from '@/components/admin/pagination';
 import StatusBadge from '@/components/admin/status-badge';
-import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/florify/form-field';
 import {
     Select,
     SelectContent,
@@ -61,11 +61,11 @@ export default function CustomRequestsIndex({
                 <div className="min-w-44 space-y-0.5">
                     <Link
                         href={customRequestsShow(item.requestNumber).url}
-                        className="font-medium hover:underline"
+                        className="font-display font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/40 focus-visible:outline-none"
                     >
                         {item.requestNumber}
                     </Link>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-ink-subtle">
                         {formatDate(item.createdAt)}
                     </p>
                 </div>
@@ -112,35 +112,36 @@ export default function CustomRequestsIndex({
                 q={filters.q}
                 placeholder="Cari nomor atau nama pelanggan..."
             >
-                <div className="grid w-full gap-1 sm:w-52">
-                    <Label className="text-xs" htmlFor="filter-persetujuan">
-                        Persetujuan
-                    </Label>
-                    <Select
-                        value={filters.persetujuan || 'all'}
-                        onValueChange={updateFilter}
-                    >
-                        <SelectTrigger
-                            id="filter-persetujuan"
-                            className="w-full"
+                <FormField label="Persetujuan" className="w-full sm:w-52">
+                    {(field) => (
+                        <Select
+                            value={filters.persetujuan || 'all'}
+                            onValueChange={updateFilter}
                         >
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                Semua persetujuan
-                            </SelectItem>
-                            {approvals.map((option) => (
-                                <SelectItem
-                                    key={option.value}
-                                    value={option.value}
-                                >
-                                    {option.label}
+                            <SelectTrigger
+                                id={field.id}
+                                aria-invalid={field['aria-invalid']}
+                                aria-describedby={field['aria-describedby']}
+                                className={field.className}
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Semua persetujuan
                                 </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                                {approvals.map((option) => (
+                                    <SelectItem
+                                        key={option.value}
+                                        value={option.value}
+                                    >
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                </FormField>
             </FilterBar>
 
             <AdminTable
@@ -150,7 +151,7 @@ export default function CustomRequestsIndex({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-ink-muted">
                     {requests.total === 0
                         ? 'Tidak ada permintaan.'
                         : `Menampilkan ${requests.from}–${requests.to} dari ${requests.total} permintaan.`}

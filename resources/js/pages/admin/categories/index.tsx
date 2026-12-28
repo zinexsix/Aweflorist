@@ -5,7 +5,8 @@ import AdminPage from '@/components/admin/admin-page';
 import AdminTable, {
     type AdminTableColumn,
 } from '@/components/admin/admin-table';
-import InputError from '@/components/input-error';
+import { BrandButton } from '@/components/florify/brand-button';
+import { FormField } from '@/components/florify/form-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -16,7 +17,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatRupiah } from '@/lib/format';
 import { dashboard as adminDashboard } from '@/routes/admin';
@@ -31,9 +31,6 @@ import type { AdminCategoryRow } from '@/types/admin';
 type Props = {
     categories: AdminCategoryRow[];
 };
-
-const textareaClass =
-    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] md:text-sm';
 
 type PriceFieldsProps = {
     idPrefix: string;
@@ -55,25 +52,30 @@ function PriceFields({
 }: PriceFieldsProps) {
     return (
         <div className="grid gap-2">
-            <Label htmlFor={`${idPrefix}-price`}>
-                Harga (Rp){' '}
-                <span className="font-normal text-muted-foreground">
-                    (kosongkan jika dikonfirmasi admin)
-                </span>
-            </Label>
-            <Input
-                id={`${idPrefix}-price`}
-                type="number"
-                inputMode="numeric"
-                min={1000}
-                step={1000}
-                value={price}
-                onChange={(event) => onPriceChange(event.target.value)}
-                placeholder="Misalnya 15000"
-            />
+            <FormField
+                label="Harga (Rp)"
+                hint="Kosongkan jika dikonfirmasi admin. Semua produk di kategori ini ikut harga ini."
+                error={error}
+            >
+                {(field) => (
+                    <input
+                        {...field}
+                        id={field.id}
+                        type="number"
+                        inputMode="numeric"
+                        min={1000}
+                        max={100000000}
+                        step={1000}
+                        value={price}
+                        onChange={(event) => onPriceChange(event.target.value)}
+                        placeholder="Misalnya 15000"
+                    />
+                )}
+            </FormField>
             <div className="flex items-center gap-3">
                 <Checkbox
                     id={`${idPrefix}-price-from`}
+                    className="size-5 rounded-md border-brand-300"
                     checked={priceFrom}
                     onCheckedChange={(checked) =>
                         onPriceFromChange(checked === true)
@@ -83,10 +85,6 @@ function PriceFields({
                     Tampilkan sebagai “Mulai dari”
                 </Label>
             </div>
-            <p className="text-xs text-muted-foreground">
-                Semua produk di kategori ini ikut harga ini.
-            </p>
-            <InputError message={error} />
         </div>
     );
 }
@@ -151,8 +149,10 @@ export default function CategoriesIndex({ categories }: Props) {
             header: 'Nama',
             cell: (category) => (
                 <div className="space-y-1">
-                    <span className="block font-medium">{category.name}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="block font-medium text-ink">
+                        {category.name}
+                    </span>
+                    <span className="text-xs text-ink-subtle">
                         {category.slug}
                     </span>
                 </div>
@@ -178,6 +178,7 @@ export default function CategoriesIndex({ categories }: Props) {
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="rounded-full"
                         onClick={() => setEditing(category)}
                     >
                         <Pencil />
@@ -187,6 +188,7 @@ export default function CategoriesIndex({ categories }: Props) {
                         type="button"
                         variant="destructive"
                         size="sm"
+                        className="rounded-full"
                         onClick={() => setDeleting(category)}
                     >
                         <Trash2 />
@@ -208,43 +210,49 @@ export default function CategoriesIndex({ categories }: Props) {
         >
             <form
                 onSubmit={submitCreate}
-                className="grid max-w-3xl gap-4 rounded-lg border border-border bg-card p-5"
+                className="grid max-w-3xl gap-4 rounded-card border border-line bg-surface p-5 shadow-card"
             >
                 <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">Nama kategori</Label>
-                        <Input
-                            id="name"
-                            value={createForm.data.name}
-                            onChange={(event) =>
-                                createForm.setData('name', event.target.value)
-                            }
-                            placeholder="Misalnya Buket Rp15.000"
-                            autoComplete="off"
-                        />
-                        <InputError message={createForm.errors.name} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="description">
-                            Deskripsi{' '}
-                            <span className="font-normal text-muted-foreground">
-                                (opsional)
-                            </span>
-                        </Label>
-                        <textarea
-                            id="description"
-                            rows={2}
-                            value={createForm.data.description}
-                            onChange={(event) =>
-                                createForm.setData(
-                                    'description',
-                                    event.target.value,
-                                )
-                            }
-                            className={textareaClass}
-                        />
-                        <InputError message={createForm.errors.description} />
-                    </div>
+                    <FormField
+                        label="Nama kategori"
+                        required
+                        error={createForm.errors.name}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                id={field.id}
+                                value={createForm.data.name}
+                                onChange={(event) =>
+                                    createForm.setData(
+                                        'name',
+                                        event.target.value,
+                                    )
+                                }
+                                placeholder="Misalnya Buket Rp15.000"
+                                autoComplete="off"
+                            />
+                        )}
+                    </FormField>
+                    <FormField
+                        label="Deskripsi"
+                        error={createForm.errors.description}
+                    >
+                        {(field) => (
+                            <textarea
+                                {...field}
+                                id={field.id}
+                                rows={2}
+                                value={createForm.data.description}
+                                onChange={(event) =>
+                                    createForm.setData(
+                                        'description',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        )}
+                    </FormField>
                 </div>
                 <PriceFields
                     idPrefix="create"
@@ -259,10 +267,10 @@ export default function CategoriesIndex({ categories }: Props) {
                     }
                 />
                 <div>
-                    <Button type="submit" disabled={createForm.processing}>
+                    <BrandButton type="submit" disabled={createForm.processing}>
                         <Plus />
                         Tambah Kategori
-                    </Button>
+                    </BrandButton>
                 </div>
             </form>
 
@@ -276,44 +284,57 @@ export default function CategoriesIndex({ categories }: Props) {
                 open={editing !== null}
                 onOpenChange={(open) => !open && setEditing(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <form onSubmit={submitEdit} className="grid gap-4">
                         <DialogHeader>
-                            <DialogTitle>Ubah Kategori</DialogTitle>
-                            <DialogDescription>
+                            <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                                Ubah Kategori
+                            </DialogTitle>
+                            <DialogDescription className="text-ink-muted">
                                 Slug kategori tetap dipertahankan. Mengubah
                                 harga ikut mengubah harga semua produknya;
                                 pesanan lama tidak berubah.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-2">
-                            <Label htmlFor="edit-name">Nama kategori</Label>
-                            <Input
-                                id="edit-name"
-                                value={editForm.data.name}
-                                onChange={(event) =>
-                                    editForm.setData('name', event.target.value)
-                                }
-                                autoComplete="off"
-                            />
-                            <InputError message={editForm.errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="edit-description">Deskripsi</Label>
-                            <textarea
-                                id="edit-description"
-                                rows={3}
-                                value={editForm.data.description}
-                                onChange={(event) =>
-                                    editForm.setData(
-                                        'description',
-                                        event.target.value,
-                                    )
-                                }
-                                className={textareaClass}
-                            />
-                            <InputError message={editForm.errors.description} />
-                        </div>
+                        <FormField
+                            label="Nama kategori"
+                            required
+                            error={editForm.errors.name}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    value={editForm.data.name}
+                                    onChange={(event) =>
+                                        editForm.setData(
+                                            'name',
+                                            event.target.value,
+                                        )
+                                    }
+                                    autoComplete="off"
+                                />
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Deskripsi"
+                            error={editForm.errors.description}
+                        >
+                            {(field) => (
+                                <textarea
+                                    {...field}
+                                    id={field.id}
+                                    rows={3}
+                                    value={editForm.data.description}
+                                    onChange={(event) =>
+                                        editForm.setData(
+                                            'description',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            )}
+                        </FormField>
                         <PriceFields
                             idPrefix="edit"
                             price={editForm.data.price}
@@ -349,10 +370,12 @@ export default function CategoriesIndex({ categories }: Props) {
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <DialogHeader>
-                        <DialogTitle>Hapus kategori?</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                            Hapus kategori?
+                        </DialogTitle>
+                        <DialogDescription className="text-ink-muted">
                             {deleting?.productsCount
                                 ? `Kategori ${deleting.name} masih memiliki ${deleting.productsCount} produk dan tidak bisa dihapus.`
                                 : `Kategori ${deleting?.name} akan dihapus permanen.`}

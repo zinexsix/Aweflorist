@@ -3,10 +3,8 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import type { FormEvent } from 'react';
 import AdminPage from '@/components/admin/admin-page';
 import StatusBadge from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { BrandButton } from '@/components/florify/brand-button';
+import { FormField } from '@/components/florify/form-field';
 import {
     Select,
     SelectContent,
@@ -112,20 +110,19 @@ export default function CustomRequestsShow({ request }: Props) {
                 { title: request.requestNumber, href: customRequestsIndex() },
             ]}
             actions={
-                <Link
-                    href={customRequestsIndex().url}
-                    className={buttonVariants({ variant: 'outline' })}
-                >
-                    <ArrowLeft />
-                    Kembali
-                </Link>
+                <BrandButton asChild variant="outline">
+                    <Link href={customRequestsIndex().url}>
+                        <ArrowLeft />
+                        Kembali
+                    </Link>
+                </BrandButton>
             }
         >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
                 <div className="grid gap-6">
-                    <section className="grid content-start gap-4 rounded-lg border border-border bg-card p-5">
+                    <section className="grid content-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-lg font-semibold">
+                            <h2 className="font-display text-xl font-normal text-brand-900">
                                 Formulir Pesanan Buket
                             </h2>
                             <StatusBadge
@@ -136,10 +133,10 @@ export default function CustomRequestsShow({ request }: Props) {
                         <dl className="grid gap-4 sm:grid-cols-2">
                             {details.map((item) => (
                                 <div key={item.label} className="grid gap-1">
-                                    <dt className="text-xs font-medium text-muted-foreground">
+                                    <dt className="text-xs font-semibold text-ink-subtle">
                                         {item.label}
                                     </dt>
-                                    <dd className="text-sm break-words">
+                                    <dd className="text-sm break-words text-ink">
                                         {item.value}
                                     </dd>
                                 </div>
@@ -147,38 +144,39 @@ export default function CustomRequestsShow({ request }: Props) {
                         </dl>
                         {request.cardMessage && (
                             <div className="grid gap-1">
-                                <p className="text-xs font-medium text-muted-foreground">
+                                <p className="text-xs font-semibold text-ink-subtle">
                                     Pesan kartu ucapan
                                 </p>
-                                <p className="text-sm whitespace-pre-wrap">
+                                <p className="text-sm whitespace-pre-wrap text-ink">
                                     {request.cardMessage}
                                 </p>
                             </div>
                         )}
                         {request.notes && (
                             <div className="grid gap-1">
-                                <p className="text-xs font-medium text-muted-foreground">
+                                <p className="text-xs font-semibold text-ink-subtle">
                                     Catatan pelanggan
                                 </p>
-                                <p className="text-sm whitespace-pre-wrap">
+                                <p className="text-sm whitespace-pre-wrap text-ink">
                                     {request.notes}
                                 </p>
                             </div>
                         )}
-                        <a
-                            href={request.whatsappUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={buttonVariants({ variant: 'outline' })}
-                        >
-                            <MessageCircle />
-                            Hubungi Pelanggan
-                        </a>
+                        <BrandButton asChild variant="outline">
+                            <a
+                                href={request.whatsappUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <MessageCircle />
+                                Hubungi Pelanggan
+                            </a>
+                        </BrandButton>
                     </section>
 
                     {request.referenceImageUrl && (
-                        <section className="grid gap-3 rounded-lg border border-border bg-card p-5">
-                            <h2 className="text-lg font-semibold">
+                        <section className="grid gap-3 rounded-card border border-line bg-surface p-5 shadow-card">
+                            <h2 className="font-display text-xl font-normal text-brand-900">
                                 Gambar referensi
                             </h2>
                             <a
@@ -189,9 +187,9 @@ export default function CustomRequestsShow({ request }: Props) {
                                 <img
                                     src={request.referenceImageUrl}
                                     alt="Gambar referensi buket custom"
-                                    className="max-h-96 w-full rounded-md border border-border object-contain"
+                                    className="max-h-96 w-full rounded-media border border-line object-contain"
                                 />
-                                <p className="mt-2 text-sm text-muted-foreground hover:underline">
+                                <p className="mt-2 text-sm text-ink-muted hover:underline">
                                     Klik untuk melihat ukuran penuh
                                 </p>
                             </a>
@@ -200,104 +198,113 @@ export default function CustomRequestsShow({ request }: Props) {
                 </div>
 
                 <div className="grid gap-6">
-                    <section className="grid gap-4 rounded-lg border border-border bg-card p-5">
+                    <section className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
                         <div className="grid gap-1">
-                            <h2 className="text-lg font-semibold">
+                            <h2 className="font-display text-xl font-normal text-brand-900">
                                 Keputusan persetujuan
                             </h2>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-sm text-ink-muted">
                                 Persetujuan mengubah status permintaan menjadi
                                 Disepakati atau Dibatalkan.
                             </p>
                         </div>
                         <form onSubmit={submit} className="grid gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="approval-status">
-                                    Keputusan
-                                </Label>
-                                <Select
-                                    value={form.data.approval_status}
-                                    onValueChange={(value) =>
-                                        form.setData('approval_status', value)
-                                    }
-                                >
-                                    <SelectTrigger id="approval-status">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {decisions.map((decision) => (
-                                            <SelectItem
-                                                key={decision.value}
-                                                value={decision.value}
-                                            >
-                                                {decision.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <InputError
-                                    message={form.errors.approval_status}
-                                />
-                            </div>
+                            <FormField
+                                label="Keputusan"
+                                required
+                                error={form.errors.approval_status}
+                            >
+                                {(field) => (
+                                    <Select
+                                        value={form.data.approval_status}
+                                        onValueChange={(value) =>
+                                            form.setData(
+                                                'approval_status',
+                                                value,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            id={field.id}
+                                            aria-invalid={field['aria-invalid']}
+                                            aria-describedby={
+                                                field['aria-describedby']
+                                            }
+                                            className={field.className}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {decisions.map((decision) => (
+                                                <SelectItem
+                                                    key={decision.value}
+                                                    value={decision.value}
+                                                >
+                                                    {decision.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            </FormField>
                             {approving && (
                                 <>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="total-price">
-                                            Total harga (Rp)
-                                        </Label>
-                                        <Input
-                                            id="total-price"
-                                            type="number"
-                                            inputMode="numeric"
-                                            min={10000}
-                                            step={1000}
-                                            required
-                                            value={form.data.total_price}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'total_price',
-                                                    event.target.value,
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={form.errors.total_price}
-                                        />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="down-payment">
-                                            DP (Rp){' '}
-                                            <span className="font-normal text-muted-foreground">
-                                                (boleh kosong)
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            id="down-payment"
-                                            type="number"
-                                            inputMode="numeric"
-                                            min={0}
-                                            step={1000}
-                                            value={form.data.down_payment}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'down_payment',
-                                                    event.target.value,
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={form.errors.down_payment}
-                                        />
-                                    </div>
+                                    <FormField
+                                        label="Total harga (Rp)"
+                                        required
+                                        error={form.errors.total_price}
+                                    >
+                                        {(field) => (
+                                            <input
+                                                {...field}
+                                                id={field.id}
+                                                type="number"
+                                                inputMode="numeric"
+                                                min={10000}
+                                                max={100000000}
+                                                step={1000}
+                                                value={form.data.total_price}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'total_price',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    </FormField>
+                                    <FormField
+                                        label="DP (Rp)"
+                                        hint="boleh kosong"
+                                        error={form.errors.down_payment}
+                                    >
+                                        {(field) => (
+                                            <input
+                                                {...field}
+                                                id={field.id}
+                                                type="number"
+                                                inputMode="numeric"
+                                                min={0}
+                                                step={1000}
+                                                value={form.data.down_payment}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'down_payment',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    </FormField>
                                     <p className="text-sm" aria-live="polite">
-                                        <span className="text-muted-foreground">
+                                        <span className="text-ink-muted">
                                             Sisa pembayaran:{' '}
                                         </span>
                                         <span
                                             className={
                                                 remaining < 0
                                                     ? 'font-semibold text-destructive'
-                                                    : 'font-semibold'
+                                                    : 'font-semibold text-brand-900'
                                             }
                                         >
                                             {formatRupiah(remaining)}
@@ -305,50 +312,54 @@ export default function CustomRequestsShow({ request }: Props) {
                                     </p>
                                 </>
                             )}
-                            <div className="grid gap-2">
-                                <Label htmlFor="approval-note">
-                                    Catatan{' '}
-                                    <span className="font-normal text-muted-foreground">
-                                        (wajib saat menolak)
-                                    </span>
-                                </Label>
-                                <textarea
-                                    id="approval-note"
-                                    rows={4}
-                                    value={form.data.approval_note}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'approval_note',
-                                            event.target.value,
-                                        )
-                                    }
-                                    className="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
-                                />
-                                <InputError
-                                    message={form.errors.approval_note}
-                                />
-                            </div>
-                            <Button type="submit" disabled={form.processing}>
+                            <FormField
+                                label="Catatan"
+                                hint="wajib saat menolak"
+                                required={!approving}
+                                error={form.errors.approval_note}
+                            >
+                                {(field) => (
+                                    <textarea
+                                        {...field}
+                                        id={field.id}
+                                        rows={4}
+                                        maxLength={500}
+                                        value={form.data.approval_note}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'approval_note',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                )}
+                            </FormField>
+                            <BrandButton
+                                type="submit"
+                                disabled={form.processing}
+                            >
                                 Simpan Keputusan
-                            </Button>
+                            </BrandButton>
                         </form>
                     </section>
 
-                    <section className="grid gap-3 rounded-lg border border-border bg-card p-5 text-sm">
-                        <h2 className="text-lg font-semibold">
+                    <section className="grid gap-3 rounded-card border border-line bg-surface p-5 text-sm shadow-card">
+                        <h2 className="font-display text-xl font-normal text-brand-900">
                             Riwayat persetujuan
                         </h2>
                         <p>
-                            <span className="text-muted-foreground">
+                            <span className="text-ink-muted">
                                 Waktu keputusan:{' '}
                             </span>
-                            {request.approvedAt || 'Belum ada'}
+                            <span className="text-ink">
+                                {request.approvedAt || 'Belum ada'}
+                            </span>
                         </p>
                         <p>
-                            <span className="text-muted-foreground">
-                                Catatan:{' '}
+                            <span className="text-ink-muted">Catatan: </span>
+                            <span className="text-ink">
+                                {request.approvalNote || '-'}
                             </span>
-                            {request.approvalNote || '-'}
                         </p>
                     </section>
                 </div>

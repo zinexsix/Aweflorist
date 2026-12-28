@@ -26,7 +26,7 @@ export default function CustomersIndex({ customers, filters }: Props) {
             cell: (customer) => (
                 <Link
                     href={customersShow(customer.id)}
-                    className="font-medium underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+                    className="font-display font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/40 focus-visible:outline-none"
                 >
                     {customer.name}
                 </Link>
@@ -45,7 +45,7 @@ export default function CustomersIndex({ customers, filters }: Props) {
         {
             header: 'Total belanja',
             cell: (customer) => (
-                <span className="whitespace-nowrap">
+                <span className="font-display font-semibold whitespace-nowrap text-brand-900">
                     {adminRupiah(customer.ordersTotal)}
                 </span>
             ),
@@ -75,7 +75,7 @@ export default function CustomersIndex({ customers, filters }: Props) {
                 placeholder="Cari nama atau nomor HP"
             />
 
-            <p className="text-sm text-muted-foreground" aria-live="polite">
+            <p className="text-sm text-ink-muted" aria-live="polite">
                 {customers.total > 0
                     ? `Menampilkan ${customers.from}–${customers.to} dari ${customers.total} pelanggan`
                     : 'Tidak ada pelanggan yang cocok.'}

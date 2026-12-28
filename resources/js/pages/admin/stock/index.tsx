@@ -8,7 +8,7 @@ import AdminTable, {
 import FilterBar from '@/components/admin/filter-bar';
 import Pagination from '@/components/admin/pagination';
 import StatusBadge from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
+import { FormField } from '@/components/florify/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,8 +18,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as stockIndex, store as stockStore } from '@/routes/admin/stock';
 import type {
@@ -61,8 +59,8 @@ export default function StockIndex({ products, movements, filters }: Props) {
             header: 'Produk',
             cell: (product) => (
                 <div className="min-w-48 space-y-0.5">
-                    <p className="font-medium">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-medium text-ink">{product.name}</p>
+                    <p className="text-xs text-ink-subtle">
                         {product.category}
                     </p>
                 </div>
@@ -72,11 +70,11 @@ export default function StockIndex({ products, movements, filters }: Props) {
             header: 'Stok',
             cell: (product) =>
                 product.stock === null ? (
-                    <span className="text-muted-foreground">
-                        Tidak dikelola
-                    </span>
+                    <span className="text-ink-subtle">Tidak dikelola</span>
                 ) : (
-                    <span className="font-medium">{product.stock}</span>
+                    <span className="font-medium text-ink">
+                        {product.stock}
+                    </span>
                 ),
         },
         {
@@ -95,6 +93,7 @@ export default function StockIndex({ products, movements, filters }: Props) {
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="rounded-full"
                     onClick={() => openDialog(product)}
                 >
                     <Plus />
@@ -118,8 +117,8 @@ export default function StockIndex({ products, movements, filters }: Props) {
                 <span
                     className={
                         movement.quantityChange > 0
-                            ? 'font-medium text-emerald-700'
-                            : 'font-medium text-red-600'
+                            ? 'font-medium text-success'
+                            : 'font-medium text-destructive'
                     }
                 >
                     {movement.quantityChange > 0 ? '+' : ''}
@@ -157,7 +156,7 @@ export default function StockIndex({ products, movements, filters }: Props) {
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-ink-muted">
                     {products.total === 0
                         ? 'Tidak ada produk.'
                         : `Menampilkan ${products.from}–${products.to} dari ${products.total} produk.`}
@@ -167,10 +166,10 @@ export default function StockIndex({ products, movements, filters }: Props) {
 
             <section className="grid gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="font-display text-xl font-normal text-brand-900">
                         Riwayat pergerakan
                     </h2>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-ink-muted">
                         20 pergerakan terbaru.
                     </p>
                 </div>
@@ -185,48 +184,61 @@ export default function StockIndex({ products, movements, filters }: Props) {
                 open={selected !== null}
                 onOpenChange={(open) => !open && setSelected(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <form onSubmit={submit} className="grid gap-4">
                         <DialogHeader>
-                            <DialogTitle>Ubah Stok</DialogTitle>
-                            <DialogDescription>
+                            <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                                Ubah Stok
+                            </DialogTitle>
+                            <DialogDescription className="text-ink-muted">
                                 {selected
                                     ? `Produk ${selected.name}. Gunakan angka negatif untuk stok keluar.`
                                     : ''}
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-2">
-                            <Label htmlFor="quantity-change">
-                                Jumlah perubahan
-                            </Label>
-                            <Input
-                                id="quantity-change"
-                                type="number"
-                                step="1"
-                                value={form.data.quantity_change}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'quantity_change',
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder="Misalnya 10 atau -3"
-                            />
-                            <InputError message={form.errors.quantity_change} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="reason">Alasan</Label>
-                            <Input
-                                id="reason"
-                                value={form.data.reason}
-                                onChange={(event) =>
-                                    form.setData('reason', event.target.value)
-                                }
-                                placeholder="Misalnya Restok atau Rusak"
-                                autoComplete="off"
-                            />
-                            <InputError message={form.errors.reason} />
-                        </div>
+                        <FormField
+                            label="Jumlah perubahan"
+                            required
+                            error={form.errors.quantity_change}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    type="number"
+                                    step="1"
+                                    value={form.data.quantity_change}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'quantity_change',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="Misalnya 10 atau -3"
+                                />
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Alasan"
+                            required
+                            error={form.errors.reason}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    value={form.data.reason}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'reason',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="Misalnya Restok atau Rusak"
+                                    autoComplete="off"
+                                />
+                            )}
+                        </FormField>
                         <DialogFooter>
                             <Button
                                 type="button"

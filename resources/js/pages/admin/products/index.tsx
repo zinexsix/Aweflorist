@@ -8,6 +8,10 @@ import AdminTable, {
 import FilterBar from '@/components/admin/filter-bar';
 import Pagination from '@/components/admin/pagination';
 import StatusBadge from '@/components/admin/status-badge';
+import { BrandButton } from '@/components/florify/brand-button';
+import { FormField } from '@/components/florify/form-field';
+import { CategoryBadge } from '@/components/florify/product-meta';
+import { ProductImage } from '@/components/florify/product-image';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
     Dialog,
@@ -17,7 +21,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -73,22 +76,28 @@ function FilterSelect({
     onChange: (value: string) => void;
 }) {
     return (
-        <div className="grid w-full gap-1 sm:w-44">
-            <Label className="text-xs">{label}</Label>
-            <Select value={value || 'all'} onValueChange={onChange}>
-                <SelectTrigger className="w-full">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">{allLabel}</SelectItem>
-                    {options.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </div>
+        <FormField label={label} className="w-full sm:w-44">
+            {(field) => (
+                <Select value={value || 'all'} onValueChange={onChange}>
+                    <SelectTrigger
+                        id={field.id}
+                        aria-invalid={field['aria-invalid']}
+                        aria-describedby={field['aria-describedby']}
+                        className={field.className}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">{allLabel}</SelectItem>
+                        {options.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </FormField>
     );
 }
 
@@ -113,31 +122,30 @@ export default function ProductsIndex({
     const columns: AdminTableColumn<AdminProductRow>[] = [
         {
             header: 'Foto',
-            cell: (product) =>
-                product.image ? (
-                    <img
-                        src={product.image}
-                        alt={product.name}
-                        className="size-12 rounded-md border border-border object-cover"
-                    />
-                ) : (
-                    <div className="flex size-12 items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground">
-                        Tanpa foto
-                    </div>
-                ),
+            cell: (product) => (
+                <ProductImage
+                    src={product.image}
+                    alt={product.name}
+                    ratio="square"
+                    className="w-14 min-w-14"
+                />
+            ),
         },
         {
             header: 'Produk',
             cell: (product) => (
                 <div className="min-w-48 space-y-0.5">
-                    <p className="font-medium">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                        {product.slug}
-                    </p>
+                    <p className="font-medium text-ink">{product.name}</p>
+                    <p className="text-xs text-ink-subtle">{product.slug}</p>
                 </div>
             ),
         },
-        { header: 'Kategori', cell: (product) => product.category },
+        {
+            header: 'Kategori',
+            cell: (product) => (
+                <CategoryBadge variant="pill">{product.category}</CategoryBadge>
+            ),
+        },
         {
             header: 'Harga',
             cell: (product) => rupiah(product.price, product.priceFrom),
@@ -169,6 +177,7 @@ export default function ProductsIndex({
                         className={buttonVariants({
                             variant: 'outline',
                             size: 'sm',
+                            className: 'rounded-full',
                         })}
                     >
                         <Pencil />
@@ -178,6 +187,7 @@ export default function ProductsIndex({
                         type="button"
                         variant="destructive"
                         size="sm"
+                        className="rounded-full"
                         onClick={() => setDeleting(product)}
                     >
                         <Trash2 />
@@ -197,10 +207,12 @@ export default function ProductsIndex({
                 { title: 'Produk', href: productsIndex() },
             ]}
             actions={
-                <Link href={productsCreate().url} className={buttonVariants()}>
-                    <Plus />
-                    Tambah Produk
-                </Link>
+                <BrandButton asChild>
+                    <Link href={productsCreate().url}>
+                        <Plus />
+                        Tambah Produk
+                    </Link>
+                </BrandButton>
             }
         >
             <FilterBar
@@ -231,7 +243,7 @@ export default function ProductsIndex({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-ink-muted">
                     {products.total === 0
                         ? 'Tidak ada produk.'
                         : `Menampilkan ${products.from}–${products.to} dari ${products.total} produk.`}
@@ -243,10 +255,12 @@ export default function ProductsIndex({
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <DialogHeader>
-                        <DialogTitle>Hapus produk?</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                            Hapus produk?
+                        </DialogTitle>
+                        <DialogDescription className="text-ink-muted">
                             {deleting?.canDelete
                                 ? `Produk ${deleting.name} akan dihapus permanen beserta gambar unggahannya.`
                                 : `Produk ${deleting?.name} sudah pernah dipesan atau diminta. Produk hanya akan dinonaktifkan agar riwayat tetap terbaca.`}

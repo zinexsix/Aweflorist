@@ -5,7 +5,7 @@ import AdminTable, {
     type AdminTableColumn,
 } from '@/components/admin/admin-table';
 import StatusBadge from '@/components/admin/status-badge';
-import { buttonVariants } from '@/components/ui/button';
+import { BrandButton } from '@/components/florify/brand-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     adminDate,
@@ -37,11 +37,11 @@ export default function CustomerShow({ customer }: Props) {
                 <div className="space-y-0.5">
                     <Link
                         href={ordersShow(order.orderNumber)}
-                        className="font-medium whitespace-nowrap underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+                        className="font-display font-semibold whitespace-nowrap text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/40 focus-visible:outline-none"
                     >
                         {order.orderNumber}
                     </Link>
-                    <p className="text-xs whitespace-nowrap text-muted-foreground">
+                    <p className="text-xs whitespace-nowrap text-ink-subtle">
                         Masuk {adminDateTime(order.createdAt)}
                     </p>
                 </div>
@@ -64,7 +64,7 @@ export default function CustomerShow({ customer }: Props) {
         {
             header: 'Total',
             cell: (order) => (
-                <span className="whitespace-nowrap">
+                <span className="font-display font-semibold whitespace-nowrap text-brand-900">
                     {adminRupiah(order.totalAmount)}
                 </span>
             ),
@@ -96,11 +96,11 @@ export default function CustomerShow({ customer }: Props) {
                 <div className="space-y-0.5">
                     <Link
                         href={customRequestsShow(request.requestNumber)}
-                        className="font-medium whitespace-nowrap underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+                        className="font-display font-semibold whitespace-nowrap text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/40 focus-visible:outline-none"
                     >
                         {request.requestNumber}
                     </Link>
-                    <p className="text-xs whitespace-nowrap text-muted-foreground">
+                    <p className="text-xs whitespace-nowrap text-ink-subtle">
                         Masuk {adminDateTime(request.createdAt)}
                     </p>
                 </div>
@@ -136,63 +136,72 @@ export default function CustomerShow({ customer }: Props) {
                 { title: customer.name, href: customersShow(customer.id) },
             ]}
             actions={
-                <Link
-                    href={customersIndex()}
-                    className={buttonVariants({ variant: 'outline' })}
-                >
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Kembali ke daftar
-                </Link>
+                <BrandButton asChild variant="outline">
+                    <Link href={customersIndex()}>
+                        <ArrowLeft className="size-4" aria-hidden="true" />
+                        Kembali ke daftar
+                    </Link>
+                </BrandButton>
             }
         >
-            <Card>
+            <Card className="rounded-card border-line bg-surface shadow-card">
                 <CardHeader>
-                    <CardTitle>Pelanggan</CardTitle>
+                    <CardTitle className="font-display text-xl font-normal text-brand-900">
+                        Pelanggan
+                    </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <dl className="grid gap-4 sm:grid-cols-3">
                         <div className="flex flex-col gap-1">
-                            <dt className="text-xs font-medium text-muted-foreground">
+                            <dt className="text-xs font-semibold text-ink-subtle">
                                 Nomor WhatsApp
                             </dt>
-                            <dd className="text-sm">{customer.phone}</dd>
+                            <dd className="text-sm text-ink">
+                                {customer.phone}
+                            </dd>
                         </div>
                         {customer.email && (
                             <div className="flex flex-col gap-1">
-                                <dt className="text-xs font-medium text-muted-foreground">
+                                <dt className="text-xs font-semibold text-ink-subtle">
                                     Email
                                 </dt>
-                                <dd className="text-sm break-all">
+                                <dd className="text-sm break-all text-ink">
                                     {customer.email}
                                 </dd>
                             </div>
                         )}
                         <div className="flex flex-col gap-1">
-                            <dt className="text-xs font-medium text-muted-foreground">
+                            <dt className="text-xs font-semibold text-ink-subtle">
                                 Jumlah pesanan
                             </dt>
-                            <dd className="text-sm">
+                            <dd className="text-sm text-ink">
                                 {customer.orders.length}
                             </dd>
                         </div>
                     </dl>
-                    <a
-                        href={customerWhatsappUrl(
-                            customer.phone,
-                            `Halo ${customer.name}, kami dari AweFlorist.`,
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonVariants({ variant: 'outline' })}
-                    >
-                        <MessageCircle className="size-4" aria-hidden="true" />
-                        Chat di WhatsApp
-                    </a>
+                    <BrandButton asChild variant="outline">
+                        <a
+                            href={customerWhatsappUrl(
+                                customer.phone,
+                                `Halo ${customer.name}, kami dari AweFlorist.`,
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <MessageCircle
+                                className="size-4"
+                                aria-hidden="true"
+                            />
+                            Chat di WhatsApp
+                        </a>
+                    </BrandButton>
                 </CardContent>
             </Card>
 
             <section className="flex flex-col gap-3">
-                <h2 className="text-base font-semibold">Pesanan</h2>
+                <h2 className="font-display text-xl font-normal text-brand-900">
+                    Pesanan
+                </h2>
                 <AdminTable
                     columns={orderColumns}
                     rows={customer.orders}
@@ -202,7 +211,9 @@ export default function CustomerShow({ customer }: Props) {
             </section>
 
             <section className="flex flex-col gap-3">
-                <h2 className="text-base font-semibold">Buket custom</h2>
+                <h2 className="font-display text-xl font-normal text-brand-900">
+                    Buket custom
+                </h2>
                 <AdminTable
                     columns={customColumns}
                     rows={customer.customRequests}
