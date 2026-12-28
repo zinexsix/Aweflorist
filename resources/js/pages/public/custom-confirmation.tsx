@@ -35,10 +35,19 @@ export default function CustomConfirmation({
     const [copied, copy] = useClipboard();
     const isCopied = copied === customRequest.requestNumber;
 
+<<<<<<< HEAD
     const pricePending = customRequest.totalPrice == null;
     const waitingForAdmin = 'Menunggu konfirmasi admin';
 
     const details: { label: string; value: string; full?: boolean }[] = [
+=======
+    const pending = 'Menunggu konfirmasi admin';
+    const rupiahOrPending = (value: number | null) =>
+        value === null ? pending : formatRupiah(value);
+
+    // Urutan mengikuti formulir kertas AweFlorist (doc/revisi/REVISI_FORM_CUSTOM.md).
+    const details = [
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         { label: 'Nama', value: customRequest.customerName },
         {
             label: 'Tanggal pesan',
@@ -48,6 +57,7 @@ export default function CustomConfirmation({
         { label: 'Warna wrapping', value: customRequest.themeColor },
         {
             label: 'Total harga',
+<<<<<<< HEAD
             value: pricePending
                 ? waitingForAdmin
                 : formatRupiah(customRequest.totalPrice as number),
@@ -63,11 +73,26 @@ export default function CustomConfirmation({
             value: pricePending
                 ? waitingForAdmin
                 : formatRupiah(customRequest.remainingPayment ?? 0),
+=======
+            value: rupiahOrPending(customRequest.totalPrice),
+        },
+        {
+            label: 'DP',
+            value:
+                customRequest.totalPrice === null
+                    ? pending
+                    : formatRupiah(customRequest.downPayment ?? 0),
+        },
+        {
+            label: 'Sisa pembayaran',
+            value: rupiahOrPending(customRequest.remainingPayment),
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         },
         {
             label: 'Tanggal ambil',
             value: formatIndoDate(customRequest.neededAt),
         },
+<<<<<<< HEAD
         ...(customRequest.cardMessage
             ? [
                   {
@@ -77,6 +102,12 @@ export default function CustomConfirmation({
                   },
               ]
             : []),
+=======
+        {
+            label: 'Perkiraan anggaran',
+            value: formatRupiah(customRequest.budget),
+        },
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         ...(customRequest.referenceProductName
             ? [
                   {
@@ -85,10 +116,13 @@ export default function CustomConfirmation({
                   },
               ]
             : []),
+<<<<<<< HEAD
         {
             label: 'Perkiraan anggaran',
             value: formatRupiah(customRequest.budget),
         },
+=======
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         { label: 'Status', value: customRequest.statusLabel },
         { label: 'Persetujuan', value: customRequest.approvalLabel },
         ...(customRequest.hasReferenceImage
@@ -155,6 +189,17 @@ export default function CustomConfirmation({
                                     </div>
                                 ))}
                             </dl>
+
+                            {customRequest.cardMessage && (
+                                <div className="mt-5 rounded-xl border border-line px-4 py-3 text-sm">
+                                    <p className="font-semibold text-ink-subtle">
+                                        Pesan kartu ucapan
+                                    </p>
+                                    <p className="mt-1 text-base leading-relaxed whitespace-pre-line text-ink">
+                                        {customRequest.cardMessage}
+                                    </p>
+                                </div>
+                            )}
 
                             {customRequest.notes && (
                                 <p className="mt-5 rounded-xl bg-brand-100 px-4 py-3 text-sm leading-relaxed text-ink">

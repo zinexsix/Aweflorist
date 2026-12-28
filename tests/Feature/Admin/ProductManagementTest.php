@@ -27,16 +27,14 @@ test('tamu diarahkan ke halaman login saat membuka kelola produk', function () {
 test('daftar produk bisa dicari dan difilter', function () {
     $this->seed(CatalogSeeder::class);
 
-    $categoryId = Category::where('slug', 'harga-di-bawah-50rb')->value('id');
+    $categoryId = Category::where('slug', 'buket-35rb')->value('id');
     Product::factory()->create([
         'name' => 'Buket Unik Alpha',
         'category_id' => $categoryId,
-        'price' => 35000,
     ]);
     Product::factory()->inactive()->create([
         'name' => 'Buket Unik Beta',
         'category_id' => $categoryId,
-        'price' => 40000,
     ]);
 
     $this->get(route('admin.products.index', ['q' => 'Alpha']))
@@ -60,10 +58,8 @@ test('admin dapat menambah produk dengan gambar dan produk tampil di katalog pub
     $this->post(route('admin.products.store'), [
         'name' => 'Buket Uji Admin',
         'slug' => '',
-        'category_id' => Category::where('slug', 'harga-50rb-75rb')->value('id'),
+        'category_id' => Category::where('slug', 'buket-55rb')->value('id'),
         'description' => 'Buket uji dari panel admin.',
-        'price' => 55000,
-        'price_from' => false,
         'is_featured' => false,
         'is_active' => true,
         'occasions' => [],
@@ -71,7 +67,8 @@ test('admin dapat menambah produk dengan gambar dan produk tampil di katalog pub
     ])->assertRedirect(route('admin.products.index'));
 
     $product = Product::where('slug', 'buket-uji-admin')->firstOrFail();
-    expect($product->category->slug)->toBe('harga-50rb-75rb');
+    expect($product->category->slug)->toBe('buket-55rb')
+        ->and((int) $product->price)->toBe(55000);
     expect($product->image_path)->toStartWith('/storage/products/');
     Storage::disk('public')->assertExists(Str::after($product->image_path, '/storage/'));
 
@@ -85,20 +82,48 @@ test('admin dapat menambah produk dengan gambar dan produk tampil di katalog pub
             ));
 });
 
-test('mengubah harga produk memindahkan kategori harga otomatis', function () {
+test('admin mengganti nama buket; harga tetap mengikuti kategori dan harga kiriman diabaikan', function () {
+    $this->seed(CatalogSeeder::class);
+    $product = Product::where('slug', 'buket-50rb-01')->firstOrFail();
+
+    $this->put(route('admin.products.update', $product), [
+        'name' => 'Buket Mawar Pink',
+        'slug' => $product->slug,
+        'category_id' => $product->category_id,
+        'description' => $product->description,
+        'price' => 120000,
+        'is_active' => true,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $product->refresh();
+
+    expect($product->name)->toBe('Buket Mawar Pink')
+        ->and($product->category->slug)->toBe('buket-50rb')
+        ->and((int) $product->price)->toBe(50000);
+});
+
+test('pindah kategori mengubah harga produk', function () {
     $this->seed(CatalogSeeder::class);
     $product = Product::where('slug', 'buket-50rb-01')->firstOrFail();
 
     $this->put(route('admin.products.update', $product), [
         'name' => $product->name,
         'slug' => $product->slug,
-        'category_id' => $product->category_id,
+        'category_id' => Category::where('slug', 'buket-150rb')->value('id'),
         'description' => $product->description,
-        'price' => 120000,
         'is_active' => true,
     ])->assertRedirect();
 
-    expect($product->fresh()->category->slug)->toBe('harga-di-atas-100rb');
+    expect((int) $product->fresh()->price)->toBe(150000);
+});
+
+test('menjalankan seeder ulang tidak menimpa nama buket yang diganti admin', function () {
+    $this->seed(CatalogSeeder::class);
+    Product::where('slug', 'buket-50rb-01')->update(['name' => 'Buket Mawar Pink']);
+
+    $this->seed(CatalogSeeder::class);
+
+    expect(Product::where('slug', 'buket-50rb-01')->value('name'))->toBe('Buket Mawar Pink');
 });
 
 test('produk yang pernah dipesan hanya dinonaktifkan dan snapshot pesanan tetap utuh', function () {

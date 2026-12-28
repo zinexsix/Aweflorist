@@ -5,9 +5,9 @@ import AdminPage from '@/components/admin/admin-page';
 import AdminTable, {
     type AdminTableColumn,
 } from '@/components/admin/admin-table';
-import StatusBadge from '@/components/admin/status-badge';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatRupiah } from '@/lib/format';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import {
     destroy as categoriesDestroy,
@@ -34,12 +35,87 @@ type Props = {
 const textareaClass =
     'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] md:text-sm';
 
+type PriceFieldsProps = {
+    idPrefix: string;
+    price: string;
+    priceFrom: boolean;
+    error?: string;
+    onPriceChange: (value: string) => void;
+    onPriceFromChange: (value: boolean) => void;
+};
+
+/** Harga kategori menentukan harga semua produk di dalamnya. */
+function PriceFields({
+    idPrefix,
+    price,
+    priceFrom,
+    error,
+    onPriceChange,
+    onPriceFromChange,
+}: PriceFieldsProps) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={`${idPrefix}-price`}>
+                Harga (Rp){' '}
+                <span className="font-normal text-muted-foreground">
+                    (kosongkan jika dikonfirmasi admin)
+                </span>
+            </Label>
+            <Input
+                id={`${idPrefix}-price`}
+                type="number"
+                inputMode="numeric"
+                min={1000}
+                step={1000}
+                value={price}
+                onChange={(event) => onPriceChange(event.target.value)}
+                placeholder="Misalnya 15000"
+            />
+            <div className="flex items-center gap-3">
+                <Checkbox
+                    id={`${idPrefix}-price-from`}
+                    checked={priceFrom}
+                    onCheckedChange={(checked) =>
+                        onPriceFromChange(checked === true)
+                    }
+                />
+                <Label htmlFor={`${idPrefix}-price-from`}>
+                    Tampilkan sebagai “Mulai dari”
+                </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+                Semua produk di kategori ini ikut harga ini.
+            </p>
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function priceLabel(category: AdminCategoryRow): string {
+    if (category.price === null) {
+        return 'Dikonfirmasi admin';
+    }
+
+    return `${category.priceFrom ? 'Mulai ' : ''}${formatRupiah(category.price)}`;
+}
+
 export default function CategoriesIndex({ categories }: Props) {
     const [editing, setEditing] = useState<AdminCategoryRow | null>(null);
     const [deleting, setDeleting] = useState<AdminCategoryRow | null>(null);
 
-    const createForm = useForm({ name: '', description: '' });
-    const editForm = useForm({ id: 0, name: '', description: '' });
+    const createForm = useForm({
+        name: '',
+        description: '',
+        price: '',
+        price_from: false,
+    });
+    const editForm = useForm({
+        id: 0,
+        name: '',
+        description: '',
+        price: '',
+        price_from: false,
+    });
 
     useEffect(() => {
         if (editing) {
@@ -48,6 +124,8 @@ export default function CategoriesIndex({ categories }: Props) {
                 id: editing.id,
                 name: editing.name,
                 description: editing.description ?? '',
+                price: editing.price?.toString() ?? '',
+                price_from: editing.priceFrom,
             });
         }
     }, [editing]);
@@ -73,21 +151,16 @@ export default function CategoriesIndex({ categories }: Props) {
             header: 'Nama',
             cell: (category) => (
                 <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{category.name}</span>
-                        {category.isPriceCategory && (
-                            <StatusBadge
-                                status="bawaan"
-                                label="Kategori harga"
-                                variant="secondary"
-                            />
-                        )}
-                    </div>
+                    <span className="block font-medium">{category.name}</span>
                     <span className="text-xs text-muted-foreground">
                         {category.slug}
                     </span>
                 </div>
             ),
+        },
+        {
+            header: 'Harga',
+            cell: (category) => priceLabel(category),
         },
         {
             header: 'Deskripsi',
@@ -110,17 +183,15 @@ export default function CategoriesIndex({ categories }: Props) {
                         <Pencil />
                         Ubah
                     </Button>
-                    {!category.isPriceCategory && (
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => setDeleting(category)}
-                        >
-                            <Trash2 />
-                            Hapus
-                        </Button>
-                    )}
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setDeleting(category)}
+                    >
+                        <Trash2 />
+                        Hapus
+                    </Button>
                 </div>
             ),
         },
@@ -129,7 +200,7 @@ export default function CategoriesIndex({ categories }: Props) {
     return (
         <AdminPage
             title="Kategori"
-            description="Kelola pengelompokan produk berdasarkan kategori."
+            description="Setiap kategori punya satu harga; produk di dalamnya ikut harga itu."
             breadcrumbs={[
                 { title: 'Dashboard', href: adminDashboard() },
                 { title: 'Kategori', href: categoriesIndex() },
@@ -148,7 +219,7 @@ export default function CategoriesIndex({ categories }: Props) {
                             onChange={(event) =>
                                 createForm.setData('name', event.target.value)
                             }
-                            placeholder="Misalnya Buket Musim Semi"
+                            placeholder="Misalnya Buket Rp15.000"
                             autoComplete="off"
                         />
                         <InputError message={createForm.errors.name} />
@@ -175,6 +246,18 @@ export default function CategoriesIndex({ categories }: Props) {
                         <InputError message={createForm.errors.description} />
                     </div>
                 </div>
+                <PriceFields
+                    idPrefix="create"
+                    price={createForm.data.price}
+                    priceFrom={createForm.data.price_from}
+                    error={createForm.errors.price}
+                    onPriceChange={(value) =>
+                        createForm.setData('price', value)
+                    }
+                    onPriceFromChange={(value) =>
+                        createForm.setData('price_from', value)
+                    }
+                />
                 <div>
                     <Button type="submit" disabled={createForm.processing}>
                         <Plus />
@@ -198,8 +281,9 @@ export default function CategoriesIndex({ categories }: Props) {
                         <DialogHeader>
                             <DialogTitle>Ubah Kategori</DialogTitle>
                             <DialogDescription>
-                                Nama boleh diubah; slug kategori tetap
-                                dipertahankan.
+                                Slug kategori tetap dipertahankan. Mengubah
+                                harga ikut mengubah harga semua produknya;
+                                pesanan lama tidak berubah.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-2">
@@ -230,6 +314,18 @@ export default function CategoriesIndex({ categories }: Props) {
                             />
                             <InputError message={editForm.errors.description} />
                         </div>
+                        <PriceFields
+                            idPrefix="edit"
+                            price={editForm.data.price}
+                            priceFrom={editForm.data.price_from}
+                            error={editForm.errors.price}
+                            onPriceChange={(value) =>
+                                editForm.setData('price', value)
+                            }
+                            onPriceFromChange={(value) =>
+                                editForm.setData('price_from', value)
+                            }
+                        />
                         <DialogFooter>
                             <Button
                                 type="button"

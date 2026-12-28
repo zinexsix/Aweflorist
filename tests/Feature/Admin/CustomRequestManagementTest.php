@@ -88,6 +88,8 @@ test('admin dapat menyetujui permintaan dan konfirmasi pelanggan ikut berubah', 
     $this->patch(route('admin.custom-requests.approval', $customRequest), [
         'approval_status' => 'disetujui',
         'approval_note' => 'Detail dan harga disepakati.',
+        'total_price' => 100000,
+        'down_payment' => 50000,
     ])->assertRedirect()->assertSessionHas('success', 'Permintaan disetujui.');
 
     $customRequest->refresh();
@@ -95,13 +97,58 @@ test('admin dapat menyetujui permintaan dan konfirmasi pelanggan ikut berubah', 
     expect($customRequest->approval_status)->toBe(CustomRequestApproval::Disetujui)
         ->and($customRequest->status)->toBe(CustomRequestStatus::Disepakati)
         ->and($customRequest->approved_at)->not->toBeNull()
-        ->and($customRequest->approval_note)->toBe('Detail dan harga disepakati.');
+        ->and($customRequest->approval_note)->toBe('Detail dan harga disepakati.')
+        ->and((int) $customRequest->total_price)->toBe(100000)
+        ->and((int) $customRequest->down_payment)->toBe(50000);
 
     $this->get(URL::signedRoute('custom.confirmation', $customRequest))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('customRequest.approvalLabel', 'Disetujui')
-            ->where('customRequest.statusLabel', 'Disepakati'));
+            ->where('customRequest.statusLabel', 'Disepakati')
+            ->where('customRequest.totalPrice', 100000)
+            ->where('customRequest.downPayment', 50000)
+            ->where('customRequest.remainingPayment', 50000));
+
+    $this->get(route('admin.custom-requests.show', $customRequest))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('request.totalPrice', 100000)
+            ->where('request.remainingPayment', 50000));
+});
+
+test('menyetujui tanpa DP menganggap sisa sama dengan total', function () {
+    $customRequest = CustomRequest::factory()->create();
+
+    $this->patch(route('admin.custom-requests.approval', $customRequest), [
+        'approval_status' => 'disetujui',
+        'total_price' => 100000,
+        'down_payment' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($customRequest->fresh()->down_payment)->toBeNull()
+        ->and($customRequest->fresh()->orderFormProps()['remainingPayment'])->toBe(100000);
+});
+
+test('menyetujui tanpa total harga ditolak', function () {
+    $customRequest = CustomRequest::factory()->create();
+
+    $this->patch(route('admin.custom-requests.approval', $customRequest), [
+        'approval_status' => 'disetujui',
+    ])->assertSessionHasErrors(['total_price' => 'Total harga wajib diisi saat menyetujui.']);
+
+    expect($customRequest->fresh()->approval_status)->toBe(CustomRequestApproval::Menunggu);
+});
+
+test('DP lebih besar dari total harga ditolak', function () {
+    $customRequest = CustomRequest::factory()->create();
+
+    $this->patch(route('admin.custom-requests.approval', $customRequest), [
+        'approval_status' => 'disetujui',
+        'total_price' => 100000,
+        'down_payment' => 150000,
+    ])->assertSessionHasErrors(['down_payment' => 'DP tidak boleh lebih dari total harga.']);
+
+    expect($customRequest->fresh()->approval_status)->toBe(CustomRequestApproval::Menunggu);
 });
 
 test('admin dapat menolak permintaan beserta alasannya', function () {
@@ -110,11 +157,15 @@ test('admin dapat menolak permintaan beserta alasannya', function () {
     $this->patch(route('admin.custom-requests.approval', $customRequest), [
         'approval_status' => 'ditolak',
         'approval_note' => 'Bunga yang diminta tidak tersedia.',
+        'total_price' => 100000,
+        'down_payment' => 50000,
     ])->assertRedirect()->assertSessionHas('success', 'Permintaan ditolak.');
 
     $customRequest->refresh();
 
-    expect($customRequest->approval_status)->toBe(CustomRequestApproval::Ditolak)
+    expect($customRequest->total_price)->toBeNull()
+        ->and($customRequest->down_payment)->toBeNull()
+        ->and($customRequest->approval_status)->toBe(CustomRequestApproval::Ditolak)
         ->and($customRequest->status)->toBe(CustomRequestStatus::Dibatalkan)
         ->and($customRequest->approved_at)->toBeNull()
         ->and($customRequest->approval_note)->toBe('Bunga yang diminta tidak tersedia.');

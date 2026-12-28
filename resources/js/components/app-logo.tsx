@@ -1,20 +1,16 @@
-import { usePage } from '@inertiajs/react';
-
-import AppLogoIcon from '@/components/app-logo-icon';
+import { FlowerMark, Logo } from '@/components/florify/logo';
+import { useSidebar } from '@/components/ui/sidebar';
 
 export default function AppLogo() {
-    const { name } = usePage().props;
+    const { state, isMobile } = useSidebar();
 
-    return (
-        <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
-            </div>
-            <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {name}
-                </span>
-            </div>
-        </>
-    );
+    if (state === 'collapsed' && !isMobile) {
+        return (
+            <span className="flex w-full items-center justify-center text-brand-700">
+                <FlowerMark className="size-7 shrink-0" />
+            </span>
+        );
+    }
+
+    return <Logo className="px-1" />;
 }

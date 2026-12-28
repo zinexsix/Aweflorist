@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulir Pesanan Bisnis · AweFlorist Bisnis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="index.html" aria-label="AweFlorist Bisnis, Beranda"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="14" r="3.5"/><ellipse cx="16" cy="6.5" rx="3.5" ry="4.5"/><ellipse cx="16" cy="21.5" rx="3.5" ry="4.5"/><ellipse cx="8.5" cy="14" rx="4.5" ry="3.5"/><ellipse cx="23.5" cy="14" rx="4.5" ry="3.5"/></svg><span>AweFlorist</span><small>BISNIS</small></a>
+    <nav class="nav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="katalog.html" aria-current="page">Katalog</a><a href="custom.html">Custom Korporat</a><a href="info.html">Cara Pemesanan</a><a href="info.html#kontak">Kontak</a></nav>
+    <div class="header-actions">
+      <a class="btn btn--outline" href="#admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Admin</a>
+      <a class="btn btn--primary" href="https://wa.me/" aria-label="Konsultasi Bisnis lewat WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Konsultasi Bisnis</span></a>
+      <details class="menu-mobile">
+        <summary aria-label="Buka menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav class="menu-panel" aria-label="Navigasi utama (mobile)"><a href="index.html">Beranda</a><a href="katalog.html" aria-current="page">Katalog</a><a href="custom.html">Custom Korporat</a><a href="info.html">Cara Pemesanan</a><a href="info.html#kontak">Kontak</a><a href="#admin">Admin</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main>
+
+<section class="container page-header">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Beranda</a><span aria-hidden="true">›</span><a href="katalog.html">Katalog</a><span aria-hidden="true">›</span><a href="detail.html">Buket Rp75.000 · 01</a><span aria-hidden="true">›</span><span>Pesan</span></nav>
+  <h1>Formulir Pesanan Bisnis</h1>
+  <p class="lead">Lengkapi data perusahaan dan kebutuhan Anda. Setelah dikirim, pesanan tersimpan dan WhatsApp admin terbuka otomatis untuk meminta penawaran harga resmi.</p>
+</section>
+<section class="container section--flush">
+  <div class="split">
+    <form class="panel form" aria-label="Formulir pesanan bisnis" onsubmit="return false">
+      <fieldset class="fieldset">
+  <legend>Data perusahaan</legend>
+  <div class="grid-2">
+    <div class="field"><label for="company">Nama perusahaan <span class="req">*</span></label><input class="input" id="company" placeholder="PT / CV / nama usaha"></div>
+    <div class="field"><label for="business_type">Jenis usaha <span class="req">*</span></label><select class="input" id="business_type"><option value="" disabled selected>Pilih jenis usaha</option><option>Hotel</option><option>Event Organizer / Wedding Organizer</option><option>Perkantoran / Korporat</option><option>Restoran / Kafe</option><option>Sekolah / Kampus</option><option>Lainnya</option></select></div>
+  </div>
+  <div class="grid-2">
+    <div class="field"><label for="pic">Nama PIC <span class="req">*</span></label><input class="input" id="pic" placeholder="Nama penanggung jawab pesanan"></div>
+    <div class="field"><label for="phone">Nomor WhatsApp PIC <span class="req">*</span></label><input class="input" id="phone" type="tel" placeholder="0812-3456-7890"><span class="hint">Contoh: 0812-3456-7890</span></div>
+  </div>
+  <div class="field"><label for="email">Email perusahaan <span class="req">*</span></label><input class="input" id="email" type="email" placeholder="pembelian@perusahaan.co.id"><span class="hint">Penawaran harga dikirim ke email ini.</span></div>
+</fieldset>
+      <hr class="divider">
+      <fieldset class="fieldset">
+        <legend>Kebutuhan pesanan</legend>
+        <div class="grid-2">
+          <div class="field"><label for="quantity">Jumlah buket <span class="req">*</span></label><input class="input" id="quantity" type="number" min="10" max="1000" value="10"><span class="hint">Minimal 10, maksimal 1.000 buket.</span></div>
+          <div class="field"><label for="needed_at">Tanggal dibutuhkan <span class="req">*</span></label><input class="input" id="needed_at" type="date"></div>
+        </div>
+        <div class="field"><label for="address">Alamat pengiriman <span class="req">*</span></label><textarea class="input" id="address" rows="3" placeholder="Alamat lengkap kantor, hotel, atau lokasi acara"></textarea></div>
+        <div class="field"><label for="notes">Catatan <span class="opt">(opsional)</span></label><textarea class="input" id="notes" rows="3" placeholder="Logo/ucapan di kartu, warna sesuai brand, jadwal pengiriman bertahap"></textarea><span class="hint">Maksimal 500 huruf.</span></div>
+      </fieldset>
+      <div class="notice">Contoh galat: <strong>Jumlah minimal 10 buket untuk pesanan bisnis.</strong> Pesan galat tampil di bawah isian, berwarna merah.</div>
+      <a class="btn btn--primary btn--lg" href="pesanan-terkirim.html" style="align-self:flex-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Kirim &amp; Lanjut ke WhatsApp</a>
+    </form>
+    <aside class="panel summary sticky stack" style="gap:20px">
+      <h2 style="font-size:1.5rem">Ringkasan pesanan</h2>
+      <div style="display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center">
+        <img style="border-radius:16px;aspect-ratio:1;padding:4px" class="ph photo tone-lilac " src="../../public/images/products/buket-premium-04.webp" alt="Foto" loading="lazy">
+        <div><strong>Buket Rp75.000 · 01</strong><p class="muted" style="font-size:.875rem">Buket Rp75.000</p></div>
+      </div>
+      <dl>
+        <div><dt>Harga satuan</dt><dd>Rp75.000</dd></div>
+        <div><dt>Jumlah</dt><dd>10 buket</dd></div>
+        <div class="total"><dt>Estimasi total</dt><dd>Rp750.000</dd></div>
+      </dl>
+      <div class="notice">Estimasi, bukan harga final. Pesanan pasti setelah perusahaan Anda menyetujui penawaran resmi dari admin.</div>
+    </aside>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="cols">
+      <div>
+        <a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="14" r="3.5"/><ellipse cx="16" cy="6.5" rx="3.5" ry="4.5"/><ellipse cx="16" cy="21.5" rx="3.5" ry="4.5"/><ellipse cx="8.5" cy="14" rx="4.5" ry="3.5"/><ellipse cx="23.5" cy="14" rx="4.5" ry="3.5"/></svg><span>AweFlorist</span></a>
+        <p>Mitra rangkaian bunga untuk hotel, kantor, event organizer, dan kampus. Pesanan minimal 10 buket dengan penawaran harga resmi.</p>
+      </div>
+      <div>
+        <h3>Halaman referensi</h3>
+        <a href="index.html">Beranda</a><a href="katalog.html">Katalog</a><a href="detail.html">Detail produk</a>
+        <a href="pesan.html">Formulir Pesanan Bisnis</a><a href="pesanan-terkirim.html">Pesanan terkirim</a>
+        <a href="custom.html">Custom Korporat</a><a href="info.html">Cara Pemesanan, FAQ &amp; Kontak</a>
+      </div>
+      <div>
+        <h3>Kontak</h3>
+        <a href="https://wa.me/">WhatsApp: [0812-xxxx-xxxx]</a>
+        <a href="mailto:bisnis@aweflorist.id">Email: [bisnis@aweflorist.id]</a>
+        <p>[Alamat toko AweFlorist]</p>
+      </div>
+    </div>
+    <p class="copy">© 2026 AweFlorist · Florify B2B, Kelompok 2 (CodeHive) MI 3B</p>
+  </div>
+</footer>
+</body>
+</html>

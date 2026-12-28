@@ -13,11 +13,11 @@ test('home page sends four featured products from the database', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/home')
             ->has('featuredProducts', 4)
-            ->has('categories', 5)
-            ->where('categories.0.name', 'Di bawah Rp50.000')
-            ->where('categories.0.description', 'Buket hemat Rp15.000 dan Rp35.000.')
+            ->has('categories', 15)
+            ->where('categories.0.name', 'Buket Rp15.000')
+            ->where('categories.0.description', 'Semua buket di kategori ini seharga Rp15.000.')
             ->where('occasions.1.name', 'Other Occasion')
-            ->where('featuredProducts.0.categoryName', 'Rp100.000 ke atas')
+            ->where('featuredProducts.0.categoryName', 'Buket mulai Rp100.000')
             ->where('featuredProducts.0.slug', 'buket-mulai-100rb-01')
             ->where('featuredProducts.0.price', 100000)
             ->where('featuredProducts.0.priceFrom', true));
@@ -28,7 +28,7 @@ test('home page category cards follow changes in the database', function () {
     Category::where('slug', 'harga-premium')->update(['name' => 'Premium Spesial']);
 
     $this->get(route('home'))
-        ->assertInertia(fn (Assert $page) => $page->where('categories.4.name', 'Premium Spesial')->etc());
+        ->assertInertia(fn (Assert $page) => $page->where('categories.14.name', 'Premium Spesial')->etc());
 });
 
 test('home page hides inactive featured products', function () {
@@ -57,7 +57,7 @@ test('catalog only sends active products', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/catalog')
             ->has('products', 66)
-            ->has('categories', 5)
+            ->has('categories', 15)
             ->has('occasions', 2)
             ->where('filters.kategori', null)
             ->where('filters.acara', null)
@@ -67,14 +67,13 @@ test('catalog only sends active products', function () {
 test('catalog filters products by category', function () {
     $this->seed(CatalogSeeder::class);
 
-    $this->get(route('catalog.index', ['kategori' => 'harga-di-bawah-50rb']))
+    $this->get(route('catalog.index', ['kategori' => 'buket-15rb']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('products', 2)
+            ->has('products', 1)
             ->where('products.0.slug', 'buket-15rb-01')
             ->where('products.0.price', 15000)
-            ->where('products.1.price', 35000)
-            ->where('filters.kategori', 'harga-di-bawah-50rb'));
+            ->where('filters.kategori', 'buket-15rb'));
 });
 
 test('catalog filters products by occasion', function () {
@@ -109,7 +108,7 @@ test('product detail shows an active product with related products', function ()
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/product-detail')
             ->where('product.slug', 'buket-50rb-01')
-            ->where('product.category', 'harga-50rb-75rb')
+            ->where('product.category', 'buket-50rb')
             ->where('product.price', 50000)
             ->has('related', 3));
 });
@@ -155,13 +154,13 @@ test('catalog search is case insensitive', function () {
 test('catalog search can be combined with a category filter', function () {
     $this->seed(CatalogSeeder::class);
 
-    $this->get(route('catalog.index', ['q' => 'Rp75', 'kategori' => 'harga-50rb-75rb']))
+    $this->get(route('catalog.index', ['q' => 'Rp75', 'kategori' => 'buket-75rb']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('products', 7)
             ->where('products.0.slug', 'buket-75rb-01')
             ->where('filters.q', 'Rp75')
-            ->where('filters.kategori', 'harga-50rb-75rb'));
+            ->where('filters.kategori', 'buket-75rb'));
 
     $this->get(route('catalog.index', ['q' => 'Rp75', 'kategori' => 'harga-premium']))
         ->assertInertia(fn (Assert $page) => $page->has('products', 0));

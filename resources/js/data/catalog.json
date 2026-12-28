@@ -2,29 +2,109 @@
     "_catatan": "Sumber data katalog AweFlorist (foto & harga dari Google Drive pemilik, 10 Nov 2026). Dipakai CatalogSeeder dan build statis. Ubah di sini, lalu jalankan php artisan db:seed --class=CatalogSeeder.",
     "categories": [
         {
-            "slug": "harga-di-bawah-50rb",
-            "name": "Di bawah Rp50.000",
-            "description": "Buket hemat Rp15.000 dan Rp35.000."
+            "slug": "buket-15rb",
+            "name": "Buket Rp15.000",
+            "description": "Semua buket di kategori ini seharga Rp15.000.",
+            "price": 15000,
+            "priceFrom": false
         },
         {
-            "slug": "harga-50rb-75rb",
-            "name": "Rp50.000 – Rp75.000",
-            "description": "Buket Rp50.000, Rp55.000, Rp70.000, dan Rp75.000."
+            "slug": "buket-35rb",
+            "name": "Buket Rp35.000",
+            "description": "Semua buket di kategori ini seharga Rp35.000.",
+            "price": 35000,
+            "priceFrom": false
         },
         {
-            "slug": "harga-80rb-100rb",
-            "name": "Rp80.000 – Rp100.000",
-            "description": "Buket Rp80.000, Rp90.000, dan Rp100.000."
+            "slug": "buket-50rb",
+            "name": "Buket Rp50.000",
+            "description": "Semua buket di kategori ini seharga Rp50.000.",
+            "price": 50000,
+            "priceFrom": false
         },
         {
-            "slug": "harga-di-atas-100rb",
-            "name": "Rp100.000 ke atas",
-            "description": "Buket pilihan mulai Rp100.000 sampai Rp150.000."
+            "slug": "buket-55rb",
+            "name": "Buket Rp55.000",
+            "description": "Semua buket di kategori ini seharga Rp55.000.",
+            "price": 55000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-70rb",
+            "name": "Buket Rp70.000",
+            "description": "Semua buket di kategori ini seharga Rp70.000.",
+            "price": 70000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-75rb",
+            "name": "Buket Rp75.000",
+            "description": "Semua buket di kategori ini seharga Rp75.000.",
+            "price": 75000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-80rb",
+            "name": "Buket Rp80.000",
+            "description": "Semua buket di kategori ini seharga Rp80.000.",
+            "price": 80000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-90rb",
+            "name": "Buket Rp90.000",
+            "description": "Semua buket di kategori ini seharga Rp90.000.",
+            "price": 90000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-100rb",
+            "name": "Buket Rp100.000",
+            "description": "Semua buket di kategori ini seharga Rp100.000.",
+            "price": 100000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-mulai-100rb",
+            "name": "Buket mulai Rp100.000",
+            "description": "Buket mulai Rp100.000; harga akhir dikonfirmasi admin.",
+            "price": 100000,
+            "priceFrom": true
+        },
+        {
+            "slug": "buket-110rb",
+            "name": "Buket Rp110.000",
+            "description": "Semua buket di kategori ini seharga Rp110.000.",
+            "price": 110000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-120rb",
+            "name": "Buket Rp120.000",
+            "description": "Semua buket di kategori ini seharga Rp120.000.",
+            "price": 120000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-125rb",
+            "name": "Buket Rp125.000",
+            "description": "Semua buket di kategori ini seharga Rp125.000.",
+            "price": 125000,
+            "priceFrom": false
+        },
+        {
+            "slug": "buket-150rb",
+            "name": "Buket Rp150.000",
+            "description": "Semua buket di kategori ini seharga Rp150.000.",
+            "price": 150000,
+            "priceFrom": false
         },
         {
             "slug": "harga-premium",
-            "name": "Premium (di bawah Rp350.000)",
-            "description": "Buket besar di bawah Rp350.000; harga pasti dikonfirmasi admin."
+            "name": "Premium (harga dikonfirmasi)",
+            "description": "Buket besar di bawah Rp350.000; harga pasti dikonfirmasi admin.",
+            "price": null,
+            "priceFrom": false
         }
     ],
     "occasions": [
@@ -43,7 +123,7 @@
         {
             "slug": "buket-15rb-01",
             "name": "Buket Rp15.000 · 01",
-            "category": "harga-di-bawah-50rb",
+            "category": "buket-15rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp15.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 15000,
@@ -54,7 +134,7 @@
         {
             "slug": "buket-35rb-01",
             "name": "Buket Rp35.000 · 01",
-            "category": "harga-di-bawah-50rb",
+            "category": "buket-35rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp35.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 35000,
@@ -65,7 +145,7 @@
         {
             "slug": "buket-50rb-01",
             "name": "Buket Rp50.000 · 01",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -76,7 +156,7 @@
         {
             "slug": "buket-50rb-02",
             "name": "Buket Rp50.000 · 02",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -87,7 +167,7 @@
         {
             "slug": "buket-50rb-03",
             "name": "Buket Rp50.000 · 03",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -98,7 +178,7 @@
         {
             "slug": "buket-50rb-04",
             "name": "Buket Rp50.000 · 04",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -109,7 +189,7 @@
         {
             "slug": "buket-50rb-05",
             "name": "Buket Rp50.000 · 05",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -120,7 +200,7 @@
         {
             "slug": "buket-50rb-06",
             "name": "Buket Rp50.000 · 06",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -131,7 +211,7 @@
         {
             "slug": "buket-50rb-07",
             "name": "Buket Rp50.000 · 07",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -142,7 +222,7 @@
         {
             "slug": "buket-50rb-08",
             "name": "Buket Rp50.000 · 08",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -153,7 +233,7 @@
         {
             "slug": "buket-50rb-09",
             "name": "Buket Rp50.000 · 09",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -164,7 +244,7 @@
         {
             "slug": "buket-50rb-10",
             "name": "Buket Rp50.000 · 10",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -175,7 +255,7 @@
         {
             "slug": "buket-50rb-11",
             "name": "Buket Rp50.000 · 11",
-            "category": "harga-50rb-75rb",
+            "category": "buket-50rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp50.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 50000,
@@ -186,7 +266,7 @@
         {
             "slug": "buket-55rb-01",
             "name": "Buket Rp55.000 · 01",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -197,7 +277,7 @@
         {
             "slug": "buket-55rb-02",
             "name": "Buket Rp55.000 · 02",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -208,7 +288,7 @@
         {
             "slug": "buket-55rb-03",
             "name": "Buket Rp55.000 · 03",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -219,7 +299,7 @@
         {
             "slug": "buket-55rb-04",
             "name": "Buket Rp55.000 · 04",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -230,7 +310,7 @@
         {
             "slug": "buket-55rb-05",
             "name": "Buket Rp55.000 · 05",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -241,7 +321,7 @@
         {
             "slug": "buket-55rb-06",
             "name": "Buket Rp55.000 · 06",
-            "category": "harga-50rb-75rb",
+            "category": "buket-55rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp55.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 55000,
@@ -252,7 +332,7 @@
         {
             "slug": "buket-70rb-01",
             "name": "Buket Rp70.000 · 01",
-            "category": "harga-50rb-75rb",
+            "category": "buket-70rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp70.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 70000,
@@ -263,7 +343,7 @@
         {
             "slug": "buket-70rb-02",
             "name": "Buket Rp70.000 · 02",
-            "category": "harga-50rb-75rb",
+            "category": "buket-70rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp70.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 70000,
@@ -274,7 +354,7 @@
         {
             "slug": "buket-70rb-03",
             "name": "Buket Rp70.000 · 03",
-            "category": "harga-50rb-75rb",
+            "category": "buket-70rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp70.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 70000,
@@ -285,7 +365,7 @@
         {
             "slug": "buket-75rb-01",
             "name": "Buket Rp75.000 · 01",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -296,7 +376,7 @@
         {
             "slug": "buket-75rb-02",
             "name": "Buket Rp75.000 · 02",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -307,7 +387,7 @@
         {
             "slug": "buket-75rb-03",
             "name": "Buket Rp75.000 · 03",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -318,7 +398,7 @@
         {
             "slug": "buket-75rb-04",
             "name": "Buket Rp75.000 · 04",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -329,7 +409,7 @@
         {
             "slug": "buket-75rb-05",
             "name": "Buket Rp75.000 · 05",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -340,7 +420,7 @@
         {
             "slug": "buket-75rb-06",
             "name": "Buket Rp75.000 · 06",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -351,7 +431,7 @@
         {
             "slug": "buket-75rb-07",
             "name": "Buket Rp75.000 · 07",
-            "category": "harga-50rb-75rb",
+            "category": "buket-75rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp75.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 75000,
@@ -362,7 +442,7 @@
         {
             "slug": "buket-80rb-01",
             "name": "Buket Rp80.000 · 01",
-            "category": "harga-80rb-100rb",
+            "category": "buket-80rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp80.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 80000,
@@ -373,7 +453,7 @@
         {
             "slug": "buket-80rb-02",
             "name": "Buket Rp80.000 · 02",
-            "category": "harga-80rb-100rb",
+            "category": "buket-80rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp80.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 80000,
@@ -384,7 +464,7 @@
         {
             "slug": "buket-90rb-01",
             "name": "Buket Rp90.000 · 01",
-            "category": "harga-80rb-100rb",
+            "category": "buket-90rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp90.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 90000,
@@ -395,7 +475,7 @@
         {
             "slug": "buket-90rb-02",
             "name": "Buket Rp90.000 · 02",
-            "category": "harga-80rb-100rb",
+            "category": "buket-90rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp90.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 90000,
@@ -406,7 +486,7 @@
         {
             "slug": "buket-90rb-03",
             "name": "Buket Rp90.000 · 03",
-            "category": "harga-80rb-100rb",
+            "category": "buket-90rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp90.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 90000,
@@ -417,7 +497,7 @@
         {
             "slug": "buket-100rb-01",
             "name": "Buket Rp100.000 · 01",
-            "category": "harga-80rb-100rb",
+            "category": "buket-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp100.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -428,7 +508,7 @@
         {
             "slug": "buket-100rb-02",
             "name": "Buket Rp100.000 · 02",
-            "category": "harga-80rb-100rb",
+            "category": "buket-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp100.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -439,7 +519,7 @@
         {
             "slug": "buket-mulai-100rb-01",
             "name": "Buket Pilihan Rp100.000+ · 01",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -450,7 +530,7 @@
         {
             "slug": "buket-mulai-100rb-02",
             "name": "Buket Pilihan Rp100.000+ · 02",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -461,7 +541,7 @@
         {
             "slug": "buket-mulai-100rb-03",
             "name": "Buket Pilihan Rp100.000+ · 03",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -472,7 +552,7 @@
         {
             "slug": "buket-mulai-100rb-04",
             "name": "Buket Pilihan Rp100.000+ · 04",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -483,7 +563,7 @@
         {
             "slug": "buket-mulai-100rb-05",
             "name": "Buket Pilihan Rp100.000+ · 05",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -494,7 +574,7 @@
         {
             "slug": "buket-mulai-100rb-06",
             "name": "Buket Pilihan Rp100.000+ · 06",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -505,7 +585,7 @@
         {
             "slug": "buket-mulai-100rb-07",
             "name": "Buket Pilihan Rp100.000+ · 07",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -516,7 +596,7 @@
         {
             "slug": "buket-mulai-100rb-08",
             "name": "Buket Pilihan Rp100.000+ · 08",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -527,7 +607,7 @@
         {
             "slug": "buket-mulai-100rb-09",
             "name": "Buket Pilihan Rp100.000+ · 09",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -538,7 +618,7 @@
         {
             "slug": "buket-mulai-100rb-10",
             "name": "Buket Pilihan Rp100.000+ · 10",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-mulai-100rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket pilihan seperti pada foto, mulai Rp100.000. Harga akhir dan ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 100000,
@@ -549,7 +629,7 @@
         {
             "slug": "buket-110rb-01",
             "name": "Buket Rp110.000 · 01",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-110rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp110.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 110000,
@@ -560,7 +640,7 @@
         {
             "slug": "buket-110rb-02",
             "name": "Buket Rp110.000 · 02",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-110rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp110.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 110000,
@@ -571,7 +651,7 @@
         {
             "slug": "buket-110rb-03",
             "name": "Buket Rp110.000 · 03",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-110rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp110.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 110000,
@@ -582,7 +662,7 @@
         {
             "slug": "buket-120rb-01",
             "name": "Buket Rp120.000 · 01",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-120rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp120.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 120000,
@@ -593,7 +673,7 @@
         {
             "slug": "buket-120rb-02",
             "name": "Buket Rp120.000 · 02",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-120rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp120.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 120000,
@@ -604,7 +684,7 @@
         {
             "slug": "buket-125rb-01",
             "name": "Buket Rp125.000 · 01",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-125rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp125.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 125000,
@@ -615,7 +695,7 @@
         {
             "slug": "buket-150rb-01",
             "name": "Buket Rp150.000 · 01",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -626,7 +706,7 @@
         {
             "slug": "buket-150rb-02",
             "name": "Buket Rp150.000 · 02",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -637,7 +717,7 @@
         {
             "slug": "buket-150rb-03",
             "name": "Buket Rp150.000 · 03",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -648,7 +728,7 @@
         {
             "slug": "buket-150rb-04",
             "name": "Buket Rp150.000 · 04",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -659,7 +739,7 @@
         {
             "slug": "buket-150rb-05",
             "name": "Buket Rp150.000 · 05",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -670,7 +750,7 @@
         {
             "slug": "buket-150rb-06",
             "name": "Buket Rp150.000 · 06",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,
@@ -681,7 +761,7 @@
         {
             "slug": "buket-150rb-07",
             "name": "Buket Rp150.000 · 07",
-            "category": "harga-di-atas-100rb",
+            "category": "buket-150rb",
             "occasions": ["wisuda", "other-occasion"],
             "description": "Buket seharga Rp150.000 seperti pada foto. Ketersediaan dikonfirmasi admin lewat WhatsApp.",
             "price": 150000,

@@ -28,7 +28,12 @@ class CatalogSeeder extends Seeder
 
         DB::transaction(function () use ($data): void {
             foreach ($data['categories'] as $category) {
-                Category::updateOrCreate(['slug' => $category['slug']], $category);
+                Category::updateOrCreate(['slug' => $category['slug']], [
+                    'name' => $category['name'],
+                    'description' => $category['description'],
+                    'price' => $category['price'],
+                    'price_from' => $category['priceFrom'],
+                ]);
             }
 
             foreach ($data['occasions'] as $occasion) {
@@ -39,28 +44,33 @@ class CatalogSeeder extends Seeder
             $eventIds = Event::pluck('id', 'slug');
 
             foreach ($data['products'] as $item) {
-                $product = Product::updateOrCreate(
-                    ['slug' => $item['slug']],
-                    [
-                        'category_id' => $categoryIds[$item['category']],
-                        'name' => $item['name'],
-                        'description' => $item['description'],
-                        'price' => $item['price'],
-                        'price_from' => $item['priceFrom'],
-                        'image_path' => $item['image'],
-                        'is_featured' => $item['featured'],
-                        'is_active' => true,
-                    ],
-                );
+                // Nama hanya diisi saat produk baru, supaya nama yang diganti admin tidak tertimpa.
+                $product = Product::firstOrNew(['slug' => $item['slug']]);
+                $product->name = $product->exists ? $product->name : $item['name'];
+                $product->fill([
+                    'category_id' => $categoryIds[$item['category']],
+                    'description' => $item['description'],
+                    'price' => $item['price'],
+                    'price_from' => $item['priceFrom'],
+                    'image_path' => $item['image'],
+                    'is_featured' => $item['featured'],
+                    'is_active' => true,
+                ])->save();
 
                 $product->events()->sync($eventIds->only($item['occasions'])->all());
             }
+
+            // Kategori rentang harga lama (sebelum revisi kategori harga tetap) dihapus bila sudah kosong.
+            Category::query()
+                ->whereIn('slug', ['harga-di-bawah-50rb', 'harga-50rb-75rb', 'harga-80rb-100rb', 'harga-di-atas-100rb'])
+                ->whereDoesntHave('products')
+                ->delete();
         });
     }
 
     /**
      * @return array{
-     *     categories: list<array{slug: string, name: string, description: string}>,
+     *     categories: list<array{slug: string, name: string, description: string, price: int|null, priceFrom: bool}>,
      *     occasions: list<array{slug: string, name: string, description: string}>,
      *     products: list<array{slug: string, name: string, category: string, occasions: list<string>, description: string, price: int|null, priceFrom: bool, image: string, featured: bool}>
      * }

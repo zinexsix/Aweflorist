@@ -151,6 +151,7 @@ test('alur buket custom: pelanggan mengirim, admin menyetujui, konfirmasi pelang
     $this->patch(route('admin.custom-requests.approval', $customRequest), [
         'approval_status' => 'disetujui',
         'approval_note' => 'Harga disepakati di WhatsApp.',
+        'total_price' => 250000,
     ])->assertSessionHasNoErrors();
 
     expect($customRequest->fresh()->approval_status)->toBe(CustomRequestApproval::Disetujui);

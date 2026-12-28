@@ -43,7 +43,7 @@ export const faqs: FaqItem[] = [
     },
     {
         question: 'Bisa request warna atau tema sendiri?',
-        answer: 'Bisa. Isi formulir Buket Custom untuk wisuda atau other occasion, lengkap dengan warna, tema, dan anggaran. Admin membahas detailnya lewat WhatsApp lalu menyetujui permintaan Anda.',
+        answer: 'Bisa. Isi formulir Buket Custom untuk wisuda atau other occasion, lengkap dengan warna wrapping, tanggal ambil, dan pesan kartu ucapan. Admin membahas detailnya lewat WhatsApp lalu menyetujui permintaan Anda.',
     },
     {
         question: 'Berapa lama sebelum hari H saya harus memesan?',

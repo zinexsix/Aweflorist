@@ -96,6 +96,7 @@ class CustomRequestController extends Controller
                 'approvalLabel' => $this->approvalLabel($customRequest->approval_status),
                 'approvedAt' => $this->dateTimeLabel($customRequest->approved_at),
                 'approvalNote' => $customRequest->approval_note,
+                ...$customRequest->orderFormProps(),
             ],
         ]);
     }
@@ -104,19 +105,23 @@ class CustomRequestController extends Controller
     {
         $decision = CustomRequestApproval::from($request->string('approval_status')->toString());
         $note = trim($request->string('approval_note')->toString());
+        $approved = $decision === CustomRequestApproval::Disetujui;
 
         $customRequest->update([
             'approval_status' => $decision,
             'approval_note' => $note === '' ? null : $note,
-            'approved_at' => $decision === CustomRequestApproval::Disetujui ? now() : null,
-            'status' => $decision === CustomRequestApproval::Disetujui
+            'approved_at' => $approved ? now() : null,
+            // Harga dari formulir kertas hanya berlaku untuk permintaan yang disetujui.
+            'total_price' => $approved ? $request->integer('total_price') : null,
+            'down_payment' => $approved && $request->filled('down_payment') ? $request->integer('down_payment') : null,
+            'status' => $approved
                 ? CustomRequestStatus::Disepakati
                 : CustomRequestStatus::Dibatalkan,
         ]);
 
         return back()->with(
             'success',
-            $decision === CustomRequestApproval::Disetujui
+            $approved
                 ? 'Permintaan disetujui.'
                 : 'Permintaan ditolak.',
         );

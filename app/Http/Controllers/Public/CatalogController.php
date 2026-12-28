@@ -18,7 +18,7 @@ class CatalogController extends Controller
      */
     public function index(Request $request): Response
     {
-        $categories = Category::query()->orderBy('id')->get();
+        $categories = Category::query()->byPrice()->get();
         $occasions = Event::query()->orderBy('id')->get();
 
         // Slug yang tidak dikenal diabaikan, sama seperti versi Sprint 1.

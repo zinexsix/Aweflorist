@@ -114,7 +114,8 @@ Jika permintaan **ditolak**, `total_price` dan `down_payment` diisi `null`.
 
 ### 3.3 Props Inertia (dikirim backend, dibaca frontend)
 
-Ditambahkan ke `customRequest` di halaman `public/custom-confirmation` dan `admin/custom-requests/show`:
+Ditambahkan ke `customRequest` di halaman `public/custom-confirmation` dan ke `request` di
+`admin/custom-requests/show`. Backend mengambilnya dari `CustomRequest::orderFormProps()`:
 
 ```ts
 orderDate: string;              // 'YYYY-MM-DD', dari created_at
@@ -168,7 +169,6 @@ Prety, Suci, dan Nabila bekerja di file yang berbeda, jadi ketiganya bisa dikerj
 |---|---|
 | `database/migrations/2026_12_01_000001_add_order_form_fields_to_custom_requests_table.php` (baru) | Tambah `card_message`, `total_price`, `down_payment`; `down()` menghapus ketiganya |
 | `app/Models/CustomRequest.php` | Tambah ke `#[Fillable]`; cast `total_price` dan `down_payment` ke `decimal:2` |
-| `database/factories/CustomRequestFactory.php` | `card_message` boleh acak atau `null`; dua kolom harga `null` |
 | `app/Http/Requests/Public/StoreCustomRequestRequest.php` | Aturan `card_message` (Bagian 3.2). Ganti teks galat dan atribut `theme_color` menjadi "warna wrapping", `needed_at` menjadi "tanggal ambil", `budget` menjadi "perkiraan anggaran" |
 | `app/Http/Controllers/Public/CustomRequestController.php` | Simpan `card_message` di `saveRequest()`; tambah props Bagian 3.3 di `confirmation()` |
 | `app/Support/WhatsApp.php` (`customRequestMessage`) | Urutan baris mengikuti Bagian 3.4; tambah "Tanggal pesan" dan "Pesan kartu ucapan" (jika diisi) |
@@ -341,7 +341,11 @@ di lebar 375 px dan 1440 px.
 3. Admin mengubah **nama buket** di form produk. Nama boleh apa saja, kategori dan harga tetap.
 4. Jika harga kategori diubah, harga semua produk di kategori itu ikut berubah. Pesanan lama tidak
    ikut berubah karena harganya sudah disalin ke `order_items`.
-5. Kategori tanpa harga (`price = null`) berarti "harga dikonfirmasi admin", pengganti kategori Premium.
+5. Kategori tanpa harga (`price = null`, misalnya Premium) berarti "harga dikonfirmasi admin".
+   Kategori seperti ini tidak mengubah harga produknya.
+6. Menjalankan `CatalogSeeder` ulang tidak menimpa nama buket yang sudah diganti admin. Kategori
+   rentang lama dihapus otomatis setelah kosong, jadi `migrate:fresh` tidak wajib:
+   cukup `php artisan migrate` lalu `php artisan db:seed --class=CatalogSeeder`.
 
 **Daftar kategori baru** (dari harga yang ada di data katalog sekarang):
 
@@ -376,8 +380,9 @@ Totalnya 15 kategori, dan nama tiap kategori mengikuti harganya, misalnya "Buket
 - Sesuaikan `tests/Feature/Admin/ProductManagementTest.php`, yang sekarang masih mengirim `price`
   di form produk, dan tambah test harga di `tests/Feature/Admin/CategoryManagementTest.php`.
 
-**Database lokal:** data kategori berubah, jadi setelah `git pull` semua anggota menjalankan
-`php artisan migrate:fresh --seed`. Perintah ini **menghapus semua data lokal**.
+**Database lokal:** setelah `git pull`, semua anggota menjalankan
+`php artisan migrate` lalu `php artisan db:seed --class=CatalogSeeder`. Data pesanan dan nama buket
+yang sudah diganti tetap aman.
 
 **Perlu dikonfirmasi PO (Nabilla):**
 

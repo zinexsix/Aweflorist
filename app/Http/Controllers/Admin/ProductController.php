@@ -20,7 +20,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): Response
     {
-        $categories = Category::query()->orderBy('name')->get(['id', 'name']);
+        $categories = Category::query()->byPrice()->get(['id', 'name']);
 
         $q = mb_substr(trim($request->string('q')->toString()), 0, 100);
         $q = $q === '' ? null : $q;
@@ -99,8 +99,6 @@ class ProductController extends Controller
             'slug' => $validated['slug'],
             'category_id' => $validated['category_id'],
             'description' => $validated['description'],
-            'price' => $validated['price'] ?? null,
-            'price_from' => $request->boolean('price_from'),
             'image_path' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active', true),
@@ -122,8 +120,6 @@ class ProductController extends Controller
                 'slug' => $product->slug,
                 'category_id' => (string) $product->category_id,
                 'description' => $product->description,
-                'price' => $product->price === null ? null : (int) $product->price,
-                'price_from' => $product->price_from,
                 'image' => $product->image_path,
                 'is_featured' => $product->is_featured,
                 'is_active' => $product->is_active,
@@ -148,8 +144,6 @@ class ProductController extends Controller
             'slug' => $validated['slug'],
             'category_id' => $validated['category_id'],
             'description' => $validated['description'],
-            'price' => $validated['price'] ?? null,
-            'price_from' => $request->boolean('price_from'),
             'image_path' => $validated['image_path'] ?? $product->image_path,
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
@@ -179,20 +173,22 @@ class ProductController extends Controller
     }
 
     /**
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, price: int|null, priceFrom: bool}>
      */
     private function categoryOptions(): array
     {
         $options = [];
 
         $categories = Category::query()
-            ->orderBy('name')
-            ->get(['id', 'name']);
+            ->byPrice()
+            ->get(['id', 'name', 'price', 'price_from']);
 
         foreach ($categories as $category) {
             $options[] = [
                 'value' => sprintf('%s', $category->id),
                 'label' => $category->name,
+                'price' => $category->price === null ? null : (int) $category->price,
+                'priceFrom' => $category->price_from,
             ];
         }
 
