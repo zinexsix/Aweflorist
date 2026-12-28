@@ -38,7 +38,7 @@ export default function OrderStatusForm({
     statuses,
 }: Props) {
     const [confirmingCancel, setConfirmingCancel] = useState(false);
-    const form = useForm({ order_status: current.value });
+    const form = useForm({ order_status: current.value, note: '' });
     const isFinal = FINAL_STATUSES.includes(current.value);
 
     const save = () => {
@@ -72,7 +72,7 @@ export default function OrderStatusForm({
     return (
         <form
             onSubmit={submit}
-            className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-start"
+            className="mt-4 grid gap-3 border-t border-line pt-4"
         >
             <FormField
                 label="Ubah status pesanan"
@@ -108,8 +108,28 @@ export default function OrderStatusForm({
                     </Select>
                 )}
             </FormField>
+            {/* US-32: catatan opsional yang ikut tersimpan di riwayat status. */}
+            <FormField
+                label="Catatan (opsional)"
+                hint="maks. 255 karakter"
+                error={form.errors.note}
+            >
+                {(field) => (
+                    <textarea
+                        {...field}
+                        id={field.id}
+                        rows={2}
+                        maxLength={255}
+                        value={form.data.note}
+                        onChange={(event) =>
+                            form.setData('note', event.target.value)
+                        }
+                    />
+                )}
+            </FormField>
             <BrandButton
                 type="submit"
+                className="w-full sm:w-fit"
                 disabled={
                     form.processing || form.data.order_status === current.value
                 }

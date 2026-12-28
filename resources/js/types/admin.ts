@@ -111,6 +111,19 @@ export type AdminOrderDetail = {
 
 // US-22 Nabila: status pesanan
 
+// US-32 Latif: riwayat status. Prop baru `statusHistories` di admin/orders/show
+export type AdminOrderStatusHistory = {
+    id: number;
+    /** null = pesanan dibuat (catatan pertama). */
+    from: Option | null;
+    to: Option;
+    note: string | null;
+    /** null = dibuat pelanggan lewat website. */
+    changedBy: string | null;
+    /** ISO 8601. */
+    createdAt: string | null;
+};
+
 // US-23 Suci: dashboard
 export type AdminDashboardStats = {
     ordersByStatus: (Option & { count: number })[];
