@@ -89,20 +89,9 @@ export type CustomRequestSummary = {
     statusLabel: string;
     /** Persetujuan admin (custom_requests.approval_status). */
     approvalLabel: string;
-<<<<<<< HEAD
     /** Total harga yang disepakati admin, `null` selama belum disetujui. */
     totalPrice: number | null;
     downPayment: number | null;
-    /** Sisa pembayaran dihitung backend; `null` jika total harga belum ada. */
-=======
-    /** Tanggal pesan (created_at), format YYYY-MM-DD. */
-    orderDate: string;
-    /** Isi kartu ucapan dari pelanggan. */
-    cardMessage: string | null;
-    /** Total harga yang disepakati admin; null selama belum disetujui. */
-    totalPrice: number | null;
-    downPayment: number | null;
     /** totalPrice - (downPayment ?? 0); null jika totalPrice null. */
->>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
     remainingPayment: number | null;
 };

@@ -87,28 +87,16 @@ export function customRequestFollowUpMessage(
         `• Jenis buket: ${request.bouquetType}`,
         `• Warna wrapping: ${request.themeColor}`,
         `• Tanggal ambil: ${formatIndoDate(request.neededAt)}`,
-<<<<<<< HEAD
-=======
         `• Perkiraan anggaran: ${formatRupiah(request.budget)}`,
         ...(request.referenceProductName
             ? [`• Model acuan: ${request.referenceProductName}`]
             : []),
->>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
     ];
 
     if (request.cardMessage) {
         lines.push(`• Pesan kartu ucapan: ${request.cardMessage}`);
     }
 
-<<<<<<< HEAD
-    if (request.referenceProductName) {
-        lines.push(`• Model acuan: ${request.referenceProductName}`);
-    }
-
-    lines.push(`• Perkiraan anggaran: ${formatRupiah(request.budget)}`);
-
-=======
->>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
     if (request.notes) {
         lines.push(`• Catatan: ${request.notes}`);
     }
