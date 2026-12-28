@@ -4,7 +4,7 @@ import AdminPage from '@/components/admin/admin-page';
 import OrderPayments from '@/components/admin/order-payments';
 import OrderStatusForm from '@/components/admin/order-status-form';
 import StatusBadge from '@/components/admin/status-badge';
-import { buttonVariants } from '@/components/ui/button';
+import { BrandButton } from '@/components/florify/brand-button';
 import {
     Card,
     CardContent,
@@ -42,10 +42,8 @@ function Detail({
 }) {
     return (
         <div className="flex flex-col gap-1">
-            <dt className="text-xs font-medium text-muted-foreground">
-                {label}
-            </dt>
-            <dd className="text-sm">{children}</dd>
+            <dt className="text-xs font-semibold text-ink-subtle">{label}</dt>
+            <dd className="text-sm text-ink">{children}</dd>
         </div>
     );
 }
@@ -77,21 +75,22 @@ export default function OrderShow({
                 },
             ]}
             actions={
-                <Link
-                    href={ordersIndex()}
-                    className={buttonVariants({ variant: 'outline' })}
-                >
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Kembali ke daftar
-                </Link>
+                <BrandButton asChild variant="outline">
+                    <Link href={ordersIndex()}>
+                        <ArrowLeft className="size-4" aria-hidden="true" />
+                        Kembali ke daftar
+                    </Link>
+                </BrandButton>
             }
         >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <Card>
+                    <Card className="rounded-card border-line bg-surface shadow-card">
                         <CardHeader>
-                            <CardTitle>Status</CardTitle>
-                            <CardDescription>
+                            <CardTitle className="font-display text-xl font-normal text-brand-900">
+                                Status
+                            </CardTitle>
+                            <CardDescription className="text-ink-muted">
                                 Status pesanan dan status pembayaran dicatat
                                 terpisah.
                             </CardDescription>
@@ -127,57 +126,59 @@ export default function OrderShow({
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="rounded-card border-line bg-surface shadow-card">
                         <CardHeader>
-                            <CardTitle>Rincian pesanan</CardTitle>
-                            <CardDescription>
+                            <CardTitle className="font-display text-xl font-normal text-brand-900">
+                                Rincian pesanan
+                            </CardTitle>
+                            <CardDescription className="text-ink-muted">
                                 Nama dan harga produk sesuai saat pesanan
                                 dibuat.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-4">
-                            <ul className="divide-y divide-border rounded-lg border border-border">
+                            <ul className="divide-y divide-line rounded-lg border border-line">
                                 {order.items.map((item) => (
                                     <li
                                         key={item.id}
                                         className="flex flex-wrap items-start justify-between gap-3 p-4"
                                     >
                                         <div className="min-w-0 space-y-1">
-                                            <p className="font-medium">
+                                            <p className="font-medium text-ink">
                                                 {item.name}
                                             </p>
-                                            <p className="text-sm text-muted-foreground">
+                                            <p className="text-sm text-ink-muted">
                                                 {item.quantity} ×{' '}
                                                 {adminRupiah(item.unitPrice)}
                                             </p>
                                             {item.productSlug === null && (
-                                                <p className="text-xs text-muted-foreground">
+                                                <p className="text-xs text-ink-subtle">
                                                     Produk sudah dihapus dari
                                                     katalog.
                                                 </p>
                                             )}
                                             {item.productActive === false && (
-                                                <p className="text-xs text-muted-foreground">
+                                                <p className="text-xs text-ink-subtle">
                                                     Produk sedang nonaktif.
                                                 </p>
                                             )}
                                         </div>
-                                        <p className="font-medium whitespace-nowrap">
+                                        <p className="font-medium whitespace-nowrap text-ink">
                                             {adminRupiah(item.subtotal)}
                                         </p>
                                     </li>
                                 ))}
                             </ul>
                             <div className="flex items-baseline justify-between gap-3">
-                                <span className="text-sm font-medium text-muted-foreground">
+                                <span className="text-sm font-medium text-ink-muted">
                                     Total
                                 </span>
-                                <span className="text-lg font-semibold">
+                                <span className="font-display text-xl font-semibold text-brand-900">
                                     {adminRupiah(order.totalAmount)}
                                 </span>
                             </div>
                             {order.notes && (
-                                <div className="rounded-lg bg-muted p-4 text-sm">
+                                <div className="rounded-card bg-brand-50 p-4 text-sm text-ink">
                                     <span className="font-medium">
                                         Catatan pelanggan:{' '}
                                     </span>
@@ -201,9 +202,11 @@ export default function OrderShow({
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-6">
-                    <Card>
+                    <Card className="rounded-card border-line bg-surface shadow-card">
                         <CardHeader>
-                            <CardTitle>Pelanggan</CardTitle>
+                            <CardTitle className="font-display text-xl font-normal text-brand-900">
+                                Pelanggan
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-4">
                             <dl className="grid gap-4">
@@ -222,23 +225,22 @@ export default function OrderShow({
                                     {adminDate(order.neededAt)}
                                 </Detail>
                             </dl>
-                            <a
-                                href={customerWhatsappUrl(
-                                    order.customer.phone,
-                                    followUpMessage,
-                                )}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={buttonVariants({
-                                    variant: 'outline',
-                                })}
-                            >
-                                <MessageCircle
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                                Chat pelanggan di WhatsApp
-                            </a>
+                            <BrandButton asChild variant="outline">
+                                <a
+                                    href={customerWhatsappUrl(
+                                        order.customer.phone,
+                                        followUpMessage,
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <MessageCircle
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Chat pelanggan di WhatsApp
+                                </a>
+                            </BrandButton>
                         </CardContent>
                     </Card>
                 </div>

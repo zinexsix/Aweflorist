@@ -2,10 +2,10 @@ import { Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import AdminPage from '@/components/admin/admin-page';
-import InputError from '@/components/input-error';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { BrandButton } from '@/components/florify/brand-button';
+import { FormField } from '@/components/florify/form-field';
+import { ProductImage } from '@/components/florify/product-image';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -115,205 +115,240 @@ export default function ProductForm({ product, categories, occasions }: Props) {
                 },
             ]}
             actions={
-                <Link
-                    href={productsIndex().url}
-                    className={buttonVariants({ variant: 'outline' })}
-                >
-                    <ArrowLeft />
-                    Kembali
-                </Link>
+                <BrandButton asChild variant="outline">
+                    <Link href={productsIndex().url}>
+                        <ArrowLeft />
+                        Kembali
+                    </Link>
+                </BrandButton>
             }
         >
-            <form
-                onSubmit={submit}
-                className="grid max-w-4xl gap-6 rounded-lg border border-border bg-card p-6"
-            >
-                <div className="grid gap-2">
-                    <Label htmlFor="name">Nama produk</Label>
-                    <Input
-                        id="name"
-                        value={form.data.name}
-                        onChange={(event) =>
-                            form.setData('name', event.target.value)
-                        }
-                        autoComplete="off"
-                    />
-                    <InputError message={form.errors.name} />
-                </div>
-
-                <div className="grid gap-2">
-                    <Label htmlFor="slug">
-                        Slug{' '}
-                        <span className="font-normal text-muted-foreground">
-                            (opsional)
-                        </span>
-                    </Label>
-                    <Input
-                        id="slug"
-                        value={form.data.slug}
-                        onChange={(event) =>
-                            form.setData('slug', event.target.value)
-                        }
-                        placeholder="Dibuat otomatis dari nama"
-                        autoComplete="off"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        Huruf kecil, angka, dan tanda hubung. Kosongkan untuk
-                        membuat otomatis.
-                    </p>
-                    <InputError message={form.errors.slug} />
-                </div>
-
-                <div className="grid gap-2">
-                    <Label htmlFor="category_id">Kategori</Label>
-                    <Select
-                        value={form.data.category_id}
-                        onValueChange={(value) =>
-                            form.setData('category_id', value)
-                        }
+            <form onSubmit={submit} className="grid max-w-4xl gap-6">
+                <section className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+                    <h2 className="font-display text-xl font-normal text-brand-900">
+                        Informasi
+                    </h2>
+                    <FormField
+                        label="Nama produk"
+                        required
+                        error={form.errors.name}
                     >
-                        <SelectTrigger id="category_id" className="w-full">
-                            <SelectValue placeholder="Pilih kategori" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {categories.map((category) => (
-                                <SelectItem
-                                    key={category.value}
-                                    value={category.value}
-                                >
-                                    {category.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <p className="text-sm">
-                        <span className="text-muted-foreground">
-                            Harga mengikuti kategori:{' '}
-                        </span>
-                        <span className="font-medium">
-                            {categoryPrice(
-                                categories.find(
-                                    (category) =>
-                                        category.value ===
-                                        form.data.category_id,
-                                ),
-                            )}
-                        </span>
-                    </p>
-                    <InputError message={form.errors.category_id} />
-                </div>
-
-                <div className="grid gap-2">
-                    <Label htmlFor="description">Deskripsi</Label>
-                    <textarea
-                        id="description"
-                        rows={4}
-                        value={form.data.description}
-                        onChange={(event) =>
-                            form.setData('description', event.target.value)
-                        }
-                        className="flex w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
-                    />
-                    <InputError message={form.errors.description} />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                        <Label htmlFor="image">Gambar produk</Label>
-                        <Input
-                            id="image"
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp"
-                            onChange={(event) =>
-                                form.setData(
-                                    'image',
-                                    event.target.files?.[0] ?? null,
-                                )
-                            }
-                        />
-                        <p className="text-xs text-muted-foreground">
-                            JPG, PNG, atau WebP, maksimal 2 MB.
-                        </p>
-                        <InputError message={form.errors.image} />
-                    </div>
-                </div>
-
-                {preview && (
-                    <img
-                        src={preview}
-                        alt="Pratinjau produk"
-                        className="h-40 w-40 rounded-md border border-border object-cover"
-                    />
-                )}
-
-                <fieldset className="grid gap-3 rounded-md border border-border p-4">
-                    <legend className="px-1 text-sm font-medium">
-                        Pilihan tambahan
-                    </legend>
-                    <div className="flex items-center gap-3">
-                        <Checkbox
-                            id="is_featured"
-                            checked={form.data.is_featured}
-                            onCheckedChange={(checked) =>
-                                form.setData('is_featured', checked === true)
-                            }
-                        />
-                        <Label htmlFor="is_featured">
-                            Tampilkan sebagai produk unggulan
-                        </Label>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Checkbox
-                            id="is_active"
-                            checked={form.data.is_active}
-                            onCheckedChange={(checked) =>
-                                form.setData('is_active', checked === true)
-                            }
-                        />
-                        <Label htmlFor="is_active">Produk aktif</Label>
-                    </div>
-                </fieldset>
-
-                <fieldset className="grid gap-3 rounded-md border border-border p-4">
-                    <legend className="px-1 text-sm font-medium">Acara</legend>
-                    {occasions.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            Belum ada acara.
-                        </p>
-                    )}
-                    {occasions.map((occasion) => (
-                        <div
-                            key={occasion.value}
-                            className="flex items-center gap-3"
-                        >
-                            <Checkbox
-                                id={`occasion-${occasion.value}`}
-                                checked={form.data.occasions.includes(
-                                    occasion.value,
-                                )}
-                                onCheckedChange={() =>
-                                    toggleOccasion(occasion.value)
+                        {(field) => (
+                            <input
+                                {...field}
+                                id={field.id}
+                                value={form.data.name}
+                                onChange={(event) =>
+                                    form.setData('name', event.target.value)
+                                }
+                                autoComplete="off"
+                            />
+                        )}
+                    </FormField>
+                    <FormField
+                        label="Slug"
+                        hint="Huruf kecil, angka, dan tanda hubung. Kosongkan untuk membuat otomatis."
+                        error={form.errors.slug}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                id={field.id}
+                                value={form.data.slug}
+                                onChange={(event) =>
+                                    form.setData('slug', event.target.value)
+                                }
+                                placeholder="Dibuat otomatis dari nama"
+                                autoComplete="off"
+                            />
+                        )}
+                    </FormField>
+                    <FormField
+                        label="Deskripsi"
+                        required
+                        error={form.errors.description}
+                    >
+                        {(field) => (
+                            <textarea
+                                {...field}
+                                id={field.id}
+                                rows={4}
+                                value={form.data.description}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'description',
+                                        event.target.value,
+                                    )
                                 }
                             />
-                            <Label htmlFor={`occasion-${occasion.value}`}>
-                                {occasion.label}
+                        )}
+                    </FormField>
+                </section>
+
+                <section className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+                    <h2 className="font-display text-xl font-normal text-brand-900">
+                        Kategori dan harga
+                    </h2>
+                    <FormField
+                        label="Kategori"
+                        required
+                        hint={`Harga mengikuti kategori: ${categoryPrice(
+                            categories.find(
+                                (category) =>
+                                    category.value === form.data.category_id,
+                            ),
+                        )}`}
+                        error={form.errors.category_id}
+                    >
+                        {(field) => (
+                            <Select
+                                value={form.data.category_id}
+                                onValueChange={(value) =>
+                                    form.setData('category_id', value)
+                                }
+                            >
+                                <SelectTrigger
+                                    id={field.id}
+                                    aria-invalid={field['aria-invalid']}
+                                    aria-describedby={field['aria-describedby']}
+                                    className={field.className}
+                                >
+                                    <SelectValue placeholder="Pilih kategori" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {categories.map((category) => (
+                                        <SelectItem
+                                            key={category.value}
+                                            value={category.value}
+                                        >
+                                            {category.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    </FormField>
+                </section>
+
+                <section className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+                    <h2 className="font-display text-xl font-normal text-brand-900">
+                        Foto
+                    </h2>
+                    <FormField
+                        label="Gambar produk"
+                        hint="JPG, PNG, atau WebP, maksimal 2 MB."
+                        error={form.errors.image}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                id={field.id}
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.webp"
+                                onChange={(event) =>
+                                    form.setData(
+                                        'image',
+                                        event.target.files?.[0] ?? null,
+                                    )
+                                }
+                            />
+                        )}
+                    </FormField>
+                    {preview && (
+                        <ProductImage
+                            src={preview}
+                            alt="Pratinjau produk"
+                            ratio="landscape"
+                            className="max-w-48"
+                        />
+                    )}
+                </section>
+
+                <section className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+                    <h2 className="font-display text-xl font-normal text-brand-900">
+                        Tampilan
+                    </h2>
+                    <fieldset className="grid gap-3 rounded-card border border-line bg-brand-50/60 p-4">
+                        <legend className="px-1 text-sm font-semibold text-brand-900">
+                            Pilihan tambahan
+                        </legend>
+                        <div className="flex items-center gap-3">
+                            <Checkbox
+                                id="is_featured"
+                                className="size-5 rounded-md border-brand-300"
+                                checked={form.data.is_featured}
+                                onCheckedChange={(checked) =>
+                                    form.setData(
+                                        'is_featured',
+                                        checked === true,
+                                    )
+                                }
+                            />
+                            <Label htmlFor="is_featured">
+                                Tampilkan sebagai produk unggulan
                             </Label>
                         </div>
-                    ))}
-                    <InputError message={form.errors.occasions} />
-                </fieldset>
+                        <div className="flex items-center gap-3">
+                            <Checkbox
+                                id="is_active"
+                                className="size-5 rounded-md border-brand-300"
+                                checked={form.data.is_active}
+                                onCheckedChange={(checked) =>
+                                    form.setData('is_active', checked === true)
+                                }
+                            />
+                            <Label htmlFor="is_active">Produk aktif</Label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset className="grid gap-3 rounded-card border border-line bg-brand-50/60 p-4">
+                        <legend className="px-1 text-sm font-semibold text-brand-900">
+                            Acara
+                        </legend>
+                        {occasions.length === 0 && (
+                            <p className="text-sm text-ink-muted">
+                                Belum ada acara.
+                            </p>
+                        )}
+                        {occasions.map((occasion) => (
+                            <div
+                                key={occasion.value}
+                                className="flex items-center gap-3"
+                            >
+                                <Checkbox
+                                    id={`occasion-${occasion.value}`}
+                                    className="size-5 rounded-md border-brand-300"
+                                    checked={form.data.occasions.includes(
+                                        occasion.value,
+                                    )}
+                                    onCheckedChange={() =>
+                                        toggleOccasion(occasion.value)
+                                    }
+                                />
+                                <Label htmlFor={`occasion-${occasion.value}`}>
+                                    {occasion.label}
+                                </Label>
+                            </div>
+                        ))}
+                        {form.errors.occasions && (
+                            <p
+                                role="alert"
+                                className="text-sm font-medium text-destructive"
+                            >
+                                {form.errors.occasions}
+                            </p>
+                        )}
+                    </fieldset>
+                </section>
 
                 <div className="flex flex-wrap gap-2">
-                    <Button type="submit" disabled={form.processing}>
+                    <BrandButton type="submit" disabled={form.processing}>
                         <Save />
                         {form.processing ? 'Menyimpan...' : 'Simpan Produk'}
-                    </Button>
-                    <Link
-                        href={productsIndex().url}
-                        className={buttonVariants({ variant: 'ghost' })}
-                    >
-                        Batal
-                    </Link>
+                    </BrandButton>
+                    <BrandButton asChild variant="ghost">
+                        <Link href={productsIndex().url}>Batal</Link>
+                    </BrandButton>
                 </div>
             </form>
         </AdminPage>

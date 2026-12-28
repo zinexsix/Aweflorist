@@ -6,6 +6,7 @@ import AdminTable, {
 import FilterBar from '@/components/admin/filter-bar';
 import Pagination from '@/components/admin/pagination';
 import StatusBadge from '@/components/admin/status-badge';
+import { FormField } from '@/components/florify/form-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import {
@@ -38,14 +39,12 @@ type Props = {
 };
 
 function FilterSelect({
-    id,
     label,
     value,
     options,
     allLabel,
     onChange,
 }: {
-    id: string;
     label: string;
     value: string;
     options: Option[];
@@ -53,24 +52,28 @@ function FilterSelect({
     onChange: (value: string) => void;
 }) {
     return (
-        <div className="grid w-full gap-1 sm:w-48">
-            <Label htmlFor={id} className="text-xs">
-                {label}
-            </Label>
-            <Select value={value || 'all'} onValueChange={onChange}>
-                <SelectTrigger id={id} className="w-full">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">{allLabel}</SelectItem>
-                    {options.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </div>
+        <FormField label={label} className="w-full sm:w-48">
+            {(field) => (
+                <Select value={value || 'all'} onValueChange={onChange}>
+                    <SelectTrigger
+                        id={field.id}
+                        aria-invalid={field['aria-invalid']}
+                        aria-describedby={field['aria-describedby']}
+                        className={field.className}
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">{allLabel}</SelectItem>
+                        {options.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </FormField>
     );
 }
 
@@ -103,11 +106,11 @@ export default function OrdersIndex({
                 <div className="space-y-0.5">
                     <Link
                         href={ordersShow(order.orderNumber)}
-                        className="font-medium whitespace-nowrap underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+                        className="font-display font-semibold whitespace-nowrap text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/40 focus-visible:outline-none"
                     >
                         {order.orderNumber}
                     </Link>
-                    <p className="text-xs whitespace-nowrap text-muted-foreground">
+                    <p className="text-xs whitespace-nowrap text-ink-subtle">
                         Masuk {adminDateTime(order.createdAt)}
                     </p>
                 </div>
@@ -117,8 +120,8 @@ export default function OrdersIndex({
             header: 'Pelanggan',
             cell: (order) => (
                 <div className="min-w-40 space-y-0.5">
-                    <p className="font-medium">{order.customerName}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-medium text-ink">{order.customerName}</p>
+                    <p className="text-xs text-ink-subtle">
                         {order.customerPhone}
                     </p>
                 </div>
@@ -141,7 +144,7 @@ export default function OrdersIndex({
         {
             header: 'Total',
             cell: (order) => (
-                <span className="whitespace-nowrap">
+                <span className="font-display font-semibold whitespace-nowrap text-brand-900">
                     {adminRupiah(order.totalAmount)}
                 </span>
             ),
@@ -194,7 +197,6 @@ export default function OrdersIndex({
                     <input type="hidden" name="tindak_lanjut" value="1" />
                 )}
                 <FilterSelect
-                    id="filter-status"
                     label="Status pesanan"
                     value={filters.status}
                     options={statuses}
@@ -204,7 +206,6 @@ export default function OrdersIndex({
                     }
                 />
                 <FilterSelect
-                    id="filter-pembayaran"
                     label="Status pembayaran"
                     value={filters.pembayaran}
                     options={paymentStatuses}
@@ -215,9 +216,10 @@ export default function OrdersIndex({
                         })
                     }
                 />
-                <div className="flex h-9 items-center gap-2">
+                <div className="flex min-h-12 items-center gap-2">
                     <Checkbox
                         id="filter-tindak-lanjut"
+                        className="size-5 rounded-md border-brand-300"
                         checked={filters.tindak_lanjut}
                         onCheckedChange={(checked) =>
                             applyFilters({ tindak_lanjut: checked === true })
@@ -229,7 +231,7 @@ export default function OrdersIndex({
                 </div>
             </FilterBar>
 
-            <p className="text-sm text-muted-foreground" aria-live="polite">
+            <p className="text-sm text-ink-muted" aria-live="polite">
                 {orders.total > 0
                     ? `Menampilkan ${orders.from}–${orders.to} dari ${orders.total} pesanan`
                     : 'Tidak ada pesanan yang cocok.'}

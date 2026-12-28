@@ -5,7 +5,8 @@ import AdminPage from '@/components/admin/admin-page';
 import AdminTable, {
     type AdminTableColumn,
 } from '@/components/admin/admin-table';
-import InputError from '@/components/input-error';
+import { BrandButton } from '@/components/florify/brand-button';
+import { FormField } from '@/components/florify/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,8 +16,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import {
     destroy as eventsDestroy,
@@ -29,9 +28,6 @@ import type { AdminEventRow } from '@/types/admin';
 type Props = {
     events: AdminEventRow[];
 };
-
-const textareaClass =
-    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] md:text-sm';
 
 export default function EventsIndex({ events }: Props) {
     const [editing, setEditing] = useState<AdminEventRow | null>(null);
@@ -72,8 +68,8 @@ export default function EventsIndex({ events }: Props) {
             header: 'Nama',
             cell: (event) => (
                 <div className="space-y-1">
-                    <span className="font-medium">{event.name}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="font-medium text-ink">{event.name}</span>
+                    <span className="block text-xs text-ink-subtle">
                         {event.slug}
                     </span>
                 </div>
@@ -89,6 +85,7 @@ export default function EventsIndex({ events }: Props) {
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="rounded-full"
                         onClick={() => setEditing(event)}
                     >
                         <Pencil />
@@ -98,6 +95,7 @@ export default function EventsIndex({ events }: Props) {
                         type="button"
                         variant="destructive"
                         size="sm"
+                        className="rounded-full"
                         onClick={() => setDeleting(event)}
                     >
                         <Trash2 />
@@ -119,52 +117,55 @@ export default function EventsIndex({ events }: Props) {
         >
             <form
                 onSubmit={submitCreate}
-                className="grid max-w-3xl gap-4 rounded-lg border border-border bg-card p-5"
+                className="grid max-w-3xl gap-4 rounded-card border border-line bg-surface p-5 shadow-card"
             >
                 <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">Nama acara</Label>
-                        <Input
-                            id="name"
-                            value={createForm.data.name}
-                            onChange={(changeEvent) =>
-                                createForm.setData(
-                                    'name',
-                                    changeEvent.target.value,
-                                )
-                            }
-                            placeholder="Misalnya Wisuda"
-                            autoComplete="off"
-                        />
-                        <InputError message={createForm.errors.name} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="description">
-                            Deskripsi{' '}
-                            <span className="font-normal text-muted-foreground">
-                                (opsional)
-                            </span>
-                        </Label>
-                        <textarea
-                            id="description"
-                            rows={2}
-                            value={createForm.data.description}
-                            onChange={(changeEvent) =>
-                                createForm.setData(
-                                    'description',
-                                    changeEvent.target.value,
-                                )
-                            }
-                            className={textareaClass}
-                        />
-                        <InputError message={createForm.errors.description} />
-                    </div>
+                    <FormField
+                        label="Nama acara"
+                        required
+                        error={createForm.errors.name}
+                    >
+                        {(field) => (
+                            <input
+                                {...field}
+                                id={field.id}
+                                value={createForm.data.name}
+                                onChange={(changeEvent) =>
+                                    createForm.setData(
+                                        'name',
+                                        changeEvent.target.value,
+                                    )
+                                }
+                                placeholder="Misalnya Wisuda"
+                                autoComplete="off"
+                            />
+                        )}
+                    </FormField>
+                    <FormField
+                        label="Deskripsi"
+                        error={createForm.errors.description}
+                    >
+                        {(field) => (
+                            <textarea
+                                {...field}
+                                id={field.id}
+                                rows={2}
+                                value={createForm.data.description}
+                                onChange={(changeEvent) =>
+                                    createForm.setData(
+                                        'description',
+                                        changeEvent.target.value,
+                                    )
+                                }
+                            />
+                        )}
+                    </FormField>
                 </div>
                 <div>
-                    <Button type="submit" disabled={createForm.processing}>
+                    <BrandButton type="submit" disabled={createForm.processing}>
                         <Plus />
                         Tambah Acara
-                    </Button>
+                    </BrandButton>
                 </div>
             </form>
 
@@ -178,46 +179,56 @@ export default function EventsIndex({ events }: Props) {
                 open={editing !== null}
                 onOpenChange={(open) => !open && setEditing(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <form onSubmit={submitEdit} className="grid gap-4">
                         <DialogHeader>
-                            <DialogTitle>Ubah Acara</DialogTitle>
-                            <DialogDescription>
+                            <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                                Ubah Acara
+                            </DialogTitle>
+                            <DialogDescription className="text-ink-muted">
                                 Nama boleh diubah; slug acara tetap
                                 dipertahankan.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-2">
-                            <Label htmlFor="edit-name">Nama acara</Label>
-                            <Input
-                                id="edit-name"
-                                value={editForm.data.name}
-                                onChange={(changeEvent) =>
-                                    editForm.setData(
-                                        'name',
-                                        changeEvent.target.value,
-                                    )
-                                }
-                                autoComplete="off"
-                            />
-                            <InputError message={editForm.errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="edit-description">Deskripsi</Label>
-                            <textarea
-                                id="edit-description"
-                                rows={3}
-                                value={editForm.data.description}
-                                onChange={(changeEvent) =>
-                                    editForm.setData(
-                                        'description',
-                                        changeEvent.target.value,
-                                    )
-                                }
-                                className={textareaClass}
-                            />
-                            <InputError message={editForm.errors.description} />
-                        </div>
+                        <FormField
+                            label="Nama acara"
+                            required
+                            error={editForm.errors.name}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    value={editForm.data.name}
+                                    onChange={(changeEvent) =>
+                                        editForm.setData(
+                                            'name',
+                                            changeEvent.target.value,
+                                        )
+                                    }
+                                    autoComplete="off"
+                                />
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Deskripsi"
+                            error={editForm.errors.description}
+                        >
+                            {(field) => (
+                                <textarea
+                                    {...field}
+                                    id={field.id}
+                                    rows={3}
+                                    value={editForm.data.description}
+                                    onChange={(changeEvent) =>
+                                        editForm.setData(
+                                            'description',
+                                            changeEvent.target.value,
+                                        )
+                                    }
+                                />
+                            )}
+                        </FormField>
                         <DialogFooter>
                             <Button
                                 type="button"
@@ -241,10 +252,12 @@ export default function EventsIndex({ events }: Props) {
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
             >
-                <DialogContent>
+                <DialogContent className="rounded-card border-line shadow-lift">
                     <DialogHeader>
-                        <DialogTitle>Hapus acara?</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="font-display text-xl font-normal text-brand-900">
+                            Hapus acara?
+                        </DialogTitle>
+                        <DialogDescription className="text-ink-muted">
                             Acara {deleting?.name} akan dihapus dan hubungannya
                             dengan produk dilepas.
                         </DialogDescription>

@@ -1,7 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import StatusBadge from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
+import { BrandButton } from '@/components/florify/brand-button';
+import { Notice } from '@/components/florify/empty-state';
+import { FormField } from '@/components/florify/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -10,8 +12,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -83,43 +83,45 @@ export default function OrderPayments({
     };
 
     return (
-        <Card>
+        <Card className="rounded-card border-line bg-surface shadow-card">
             <CardHeader>
-                <CardTitle>Pembayaran</CardTitle>
-                <CardDescription>
+                <CardTitle className="font-display text-xl font-normal text-brand-900">
+                    Pembayaran
+                </CardTitle>
+                <CardDescription className="text-ink-muted">
                     Mencatat pembayaran tidak mengubah status pembayaran. Ubah
                     statusnya sendiri setelah dicek.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
                 {payments.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-ink-muted">
                         Belum ada pembayaran yang dicatat.
                     </p>
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
+                    <ul className="divide-y divide-line rounded-lg border border-line">
                         {payments.map((payment) => (
                             <li
                                 key={payment.id}
                                 className="flex flex-wrap items-start justify-between gap-3 p-4"
                             >
                                 <div className="min-w-0 space-y-1">
-                                    <p className="font-medium">
+                                    <p className="font-medium text-ink">
                                         {adminRupiah(payment.amount)}
                                     </p>
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className="text-sm text-ink-muted">
                                         {adminDate(payment.paidAt)} ·{' '}
                                         {payment.method.label}
                                         {payment.recordedBy &&
                                             ` · dicatat ${payment.recordedBy}`}
                                     </p>
                                     {payment.notes && (
-                                        <p className="text-sm">
+                                        <p className="text-sm text-ink">
                                             {payment.notes}
                                         </p>
                                     )}
                                     {payment.verifiedAt && (
-                                        <p className="text-xs text-muted-foreground">
+                                        <p className="text-xs text-ink-subtle">
                                             Diverifikasi{' '}
                                             {adminDateTime(payment.verifiedAt)}
                                         </p>
@@ -143,6 +145,7 @@ export default function OrderPayments({
                                             type="button"
                                             size="sm"
                                             variant="outline"
+                                            className="rounded-full"
                                             onClick={() =>
                                                 router.patch(
                                                     paymentsVerify(payment.id)
@@ -163,131 +166,54 @@ export default function OrderPayments({
 
                 <dl className="grid gap-2 text-sm sm:grid-cols-2">
                     <div className="flex justify-between gap-3 sm:flex-col sm:justify-start">
-                        <dt className="text-muted-foreground">Total dibayar</dt>
-                        <dd className="font-semibold">
+                        <dt className="text-ink-muted">Total dibayar</dt>
+                        <dd className="font-display text-lg font-semibold text-brand-900">
                             {adminRupiah(totalPaid)}
                         </dd>
                     </div>
                     <div className="flex justify-between gap-3 sm:flex-col sm:justify-start">
-                        <dt className="text-muted-foreground">Total pesanan</dt>
-                        <dd className="font-semibold">
+                        <dt className="text-ink-muted">Total pesanan</dt>
+                        <dd className="font-display text-lg font-semibold text-brand-900">
                             {adminRupiah(orderTotal)}
                         </dd>
                     </div>
                 </dl>
                 {overpaid && (
-                    <p
-                        role="status"
-                        className="rounded-lg border border-border bg-muted p-3 text-sm"
-                    >
-                        Perhatian: total dibayar melebihi total pesanan. Periksa
-                        kembali nominal yang dicatat.
-                    </p>
+                    <div role="status">
+                        <Notice>
+                            Perhatian: total dibayar melebihi total pesanan.
+                            Periksa kembali nominal yang dicatat.
+                        </Notice>
+                    </div>
                 )}
 
                 <form
                     onSubmit={submitStatus}
-                    className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end"
+                    className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-start"
                 >
-                    <div className="grid w-full gap-2 sm:w-64">
-                        <Label htmlFor="payment-status">
-                            Status pembayaran
-                        </Label>
-                        <Select
-                            value={status.data.payment_status}
-                            onValueChange={(value) =>
-                                status.setData('payment_status', value)
-                            }
-                        >
-                            <SelectTrigger
-                                id="payment-status"
-                                className="w-full"
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {paymentStatuses.map((option) => (
-                                    <SelectItem
-                                        key={option.value}
-                                        value={option.value}
-                                    >
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={status.errors.payment_status} />
-                    </div>
-                    <Button
-                        type="submit"
-                        disabled={
-                            status.processing ||
-                            status.data.payment_status === currentStatus.value
-                        }
+                    <FormField
+                        label="Status pembayaran"
+                        required
+                        error={status.errors.payment_status}
+                        className="w-full sm:w-64"
                     >
-                        Simpan Status Pembayaran
-                    </Button>
-                </form>
-
-                {isCancelled ? (
-                    <p className="border-t border-border pt-4 text-sm text-muted-foreground">
-                        Pesanan dibatalkan; pembayaran baru tidak bisa dicatat.
-                    </p>
-                ) : (
-                    <form
-                        onSubmit={submitPayment}
-                        className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2"
-                    >
-                        <h3 className="text-sm font-semibold sm:col-span-2">
-                            Catat pembayaran
-                        </h3>
-                        <div className="grid gap-2">
-                            <Label htmlFor="payment-amount">Nominal (Rp)</Label>
-                            <Input
-                                id="payment-amount"
-                                type="number"
-                                inputMode="numeric"
-                                min={1000}
-                                step={1}
-                                value={record.data.amount}
-                                onChange={(event) =>
-                                    record.setData('amount', event.target.value)
-                                }
-                            />
-                            <InputError message={record.errors.amount} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="payment-date">Tanggal bayar</Label>
-                            <Input
-                                id="payment-date"
-                                type="date"
-                                max={today()}
-                                value={record.data.paid_at}
-                                onChange={(event) =>
-                                    record.setData(
-                                        'paid_at',
-                                        event.target.value,
-                                    )
-                                }
-                            />
-                            <InputError message={record.errors.paid_at} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="payment-method">Metode</Label>
+                        {(field) => (
                             <Select
-                                value={record.data.method}
+                                value={status.data.payment_status}
                                 onValueChange={(value) =>
-                                    record.setData('method', value)
+                                    status.setData('payment_status', value)
                                 }
                             >
                                 <SelectTrigger
-                                    id="payment-method"
-                                    className="w-full"
+                                    id={field.id}
+                                    aria-invalid={field['aria-invalid']}
+                                    aria-describedby={field['aria-describedby']}
+                                    className={field.className}
                                 >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {paymentMethods.map((option) => (
+                                    {paymentStatuses.map((option) => (
                                         <SelectItem
                                             key={option.value}
                                             value={option.value}
@@ -297,29 +223,138 @@ export default function OrderPayments({
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <InputError message={record.errors.method} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="payment-notes">
-                                Catatan{' '}
-                                <span className="font-normal text-muted-foreground">
-                                    (opsional, mis. nama pengirim)
-                                </span>
-                            </Label>
-                            <Input
-                                id="payment-notes"
-                                value={record.data.notes}
-                                maxLength={500}
-                                onChange={(event) =>
-                                    record.setData('notes', event.target.value)
-                                }
-                            />
-                            <InputError message={record.errors.notes} />
-                        </div>
+                        )}
+                    </FormField>
+                    <BrandButton
+                        type="submit"
+                        disabled={
+                            status.processing ||
+                            status.data.payment_status === currentStatus.value
+                        }
+                    >
+                        Simpan Status Pembayaran
+                    </BrandButton>
+                </form>
+
+                {isCancelled ? (
+                    <Notice className="border-t border-line">
+                        Pesanan dibatalkan; pembayaran baru tidak bisa dicatat.
+                    </Notice>
+                ) : (
+                    <form
+                        onSubmit={submitPayment}
+                        className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2"
+                    >
+                        <h3 className="font-display text-lg font-normal text-brand-900 sm:col-span-2">
+                            Catat pembayaran
+                        </h3>
+                        <FormField
+                            label="Nominal (Rp)"
+                            required
+                            error={record.errors.amount}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1000}
+                                    max={100000000}
+                                    step={1}
+                                    value={record.data.amount}
+                                    onChange={(event) =>
+                                        record.setData(
+                                            'amount',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Tanggal bayar"
+                            required
+                            error={record.errors.paid_at}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    type="date"
+                                    max={today()}
+                                    value={record.data.paid_at}
+                                    onChange={(event) =>
+                                        record.setData(
+                                            'paid_at',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Metode"
+                            required
+                            error={record.errors.method}
+                        >
+                            {(field) => (
+                                <Select
+                                    value={record.data.method}
+                                    onValueChange={(value) =>
+                                        record.setData('method', value)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        id={field.id}
+                                        aria-invalid={field['aria-invalid']}
+                                        aria-describedby={
+                                            field['aria-describedby']
+                                        }
+                                        className={field.className}
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {paymentMethods.map((option) => (
+                                            <SelectItem
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        </FormField>
+                        <FormField
+                            label="Catatan"
+                            hint="opsional, mis. nama pengirim"
+                            error={record.errors.notes}
+                        >
+                            {(field) => (
+                                <input
+                                    {...field}
+                                    id={field.id}
+                                    value={record.data.notes}
+                                    maxLength={500}
+                                    onChange={(event) =>
+                                        record.setData(
+                                            'notes',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            )}
+                        </FormField>
                         <div className="sm:col-span-2">
-                            <Button type="submit" disabled={record.processing}>
+                            <BrandButton
+                                type="submit"
+                                disabled={record.processing}
+                            >
                                 Catat Pembayaran
-                            </Button>
+                            </BrandButton>
                         </div>
                     </form>
                 )}
