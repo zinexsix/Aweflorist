@@ -85,11 +85,18 @@ const mainNavItems: NavItem[] = [
 
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar
+            collapsible="icon"
+            className="border-line [&_[data-sidebar=group-label]]:font-bold [&_[data-sidebar=group-label]]:tracking-[0.08em] [&_[data-sidebar=group-label]]:text-ink-subtle [&_[data-sidebar=menu-button]]:rounded-xl [&_[data-sidebar=menu-button][data-active=true]]:font-semibold"
+        >
+            <SidebarHeader className="border-b border-line px-3 py-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="text-brand-700 hover:bg-brand-100 hover:text-brand-700 data-[state=open]:bg-brand-100 data-[state=open]:text-brand-700"
+                        >
                             <Link href={adminDashboard()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -98,11 +105,11 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="py-4">
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t border-line p-3">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
