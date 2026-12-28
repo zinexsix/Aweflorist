@@ -24,8 +24,9 @@ class ConvertCustomRequest
     {
         return DB::transaction(function () use ($customRequest): Order {
             $customRequest = CustomRequest::query()
+                ->whereKey($customRequest->getKey())
                 ->lockForUpdate()
-                ->findOrFail($customRequest->getKey());
+                ->firstOrFail();
 
             if (! $customRequest->canBeConverted()) {
                 throw ValidationException::withMessages([

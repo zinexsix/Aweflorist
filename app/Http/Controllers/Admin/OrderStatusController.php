@@ -24,7 +24,7 @@ class OrderStatusController extends Controller
         }
 
         $newStatus = OrderStatus::from($request->string('order_status')->toString());
-        $oldStatus = $order->order_status;
+        $oldStatus = OrderStatus::from($order->getRawOriginal('order_status'));
 
         // Status yang sama tidak mengubah apa pun dan tidak menambah riwayat.
         if ($oldStatus === $newStatus) {
