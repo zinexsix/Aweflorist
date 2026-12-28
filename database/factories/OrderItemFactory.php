@@ -12,6 +12,18 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class OrderItemFactory extends Factory
 {
+    public function configure(): static
+    {
+        return $this->afterCreating(function (OrderItem $item): void {
+            $order = $item->order;
+            $subtotals = $order->items()->pluck('subtotal');
+
+            $order->update([
+                'total_amount' => $subtotals->contains(null) ? null : $subtotals->sum(),
+            ]);
+        });
+    }
+
     /**
      * @return array<string, mixed>
      */

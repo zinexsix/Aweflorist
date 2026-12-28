@@ -98,12 +98,20 @@ test('order number must be unique', function () {
         ->toThrow(UniqueConstraintViolationException::class);
 });
 
+test('order item factory keeps the order total equal to its item subtotals', function () {
+    $item = OrderItem::factory()->create();
+    $order = $item->order;
+
+    expect((float) $order->total_amount)->toBe((float) $order->items->sum('subtotal'));
+});
+
 test('order factory creates an order with items and default statuses', function () {
     $order = Order::factory()
         ->has(OrderItem::factory()->count(2), 'items')
         ->create();
 
     expect($order->items)->toHaveCount(2)
+        ->and((float) $order->total_amount)->toBe((float) $order->items->sum('subtotal'))
         ->and($order->order_status)->toBe(OrderStatus::MenungguKonfirmasi)
         ->and($order->payment_status)->toBe(PaymentStatus::BelumDibayar)
         ->and($order->getRouteKey())->toBe($order->order_number);

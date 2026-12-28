@@ -35,12 +35,19 @@ export default function CustomConfirmation({
     const [copied, copy] = useClipboard();
     const isCopied = copied === customRequest.requestNumber;
 
+<<<<<<< HEAD
+    const pricePending = customRequest.totalPrice == null;
+    const waitingForAdmin = 'Menunggu konfirmasi admin';
+
+    const details: { label: string; value: string; full?: boolean }[] = [
+=======
     const pending = 'Menunggu konfirmasi admin';
     const rupiahOrPending = (value: number | null) =>
         value === null ? pending : formatRupiah(value);
 
     // Urutan mengikuti formulir kertas AweFlorist (doc/revisi/REVISI_FORM_CUSTOM.md).
     const details = [
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         { label: 'Nama', value: customRequest.customerName },
         {
             label: 'Tanggal pesan',
@@ -50,6 +57,23 @@ export default function CustomConfirmation({
         { label: 'Warna wrapping', value: customRequest.themeColor },
         {
             label: 'Total harga',
+<<<<<<< HEAD
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.totalPrice as number),
+        },
+        {
+            label: 'DP',
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.downPayment ?? 0),
+        },
+        {
+            label: 'Sisa pembayaran',
+            value: pricePending
+                ? waitingForAdmin
+                : formatRupiah(customRequest.remainingPayment ?? 0),
+=======
             value: rupiahOrPending(customRequest.totalPrice),
         },
         {
@@ -62,15 +86,28 @@ export default function CustomConfirmation({
         {
             label: 'Sisa pembayaran',
             value: rupiahOrPending(customRequest.remainingPayment),
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         },
         {
             label: 'Tanggal ambil',
             value: formatIndoDate(customRequest.neededAt),
         },
+<<<<<<< HEAD
+        ...(customRequest.cardMessage
+            ? [
+                  {
+                      label: 'Pesan kartu ucapan',
+                      value: customRequest.cardMessage,
+                      full: true,
+                  },
+              ]
+            : []),
+=======
         {
             label: 'Perkiraan anggaran',
             value: formatRupiah(customRequest.budget),
         },
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         ...(customRequest.referenceProductName
             ? [
                   {
@@ -79,6 +116,13 @@ export default function CustomConfirmation({
                   },
               ]
             : []),
+<<<<<<< HEAD
+        {
+            label: 'Perkiraan anggaran',
+            value: formatRupiah(customRequest.budget),
+        },
+=======
+>>>>>>> a59bb286a3bf526f4658f405b7682f3c0e6a3628
         { label: 'Status', value: customRequest.statusLabel },
         { label: 'Persetujuan', value: customRequest.approvalLabel },
         ...(customRequest.hasReferenceImage
@@ -130,12 +174,16 @@ export default function CustomConfirmation({
                                 {details.map((item) => (
                                     <div
                                         key={item.label}
-                                        className="flex flex-col gap-1"
+                                        className={
+                                            item.full
+                                                ? 'flex flex-col gap-1 sm:col-span-2'
+                                                : 'flex flex-col gap-1'
+                                        }
                                     >
                                         <dt className="font-semibold text-ink-subtle">
                                             {item.label}
                                         </dt>
-                                        <dd className="text-base text-ink">
+                                        <dd className="text-base whitespace-pre-line text-ink">
                                             {item.value}
                                         </dd>
                                     </div>

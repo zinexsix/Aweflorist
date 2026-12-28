@@ -26,7 +26,7 @@ class OrderFactory extends Factory
             'payment_status' => PaymentStatus::BelumDibayar,
             'needed_at' => fake()->dateTimeBetween('+1 day', '+30 days'),
             'notes' => null,
-            'total_amount' => fake()->numberBetween(5, 50) * 10000,
+            'total_amount' => 0,
         ];
     }
 }

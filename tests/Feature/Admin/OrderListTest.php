@@ -40,8 +40,17 @@ test('daftar pesanan terurut dari yang terbaru', function () {
 
 test('baris pesanan berisi pelanggan, ringkasan produk, dan label status', function () {
     $order = Order::factory()->create(['total_amount' => 150000]);
-    OrderItem::factory()->for($order)->create(['product_name_snapshot' => 'Buket Rp50.000 · 01', 'quantity' => 3]);
-    OrderItem::factory()->for($order)->create();
+    OrderItem::factory()->for($order)->create([
+        'product_name_snapshot' => 'Buket Rp50.000 · 01',
+        'unit_price_snapshot' => 30000,
+        'quantity' => 3,
+        'subtotal' => 90000,
+    ]);
+    OrderItem::factory()->for($order)->create([
+        'unit_price_snapshot' => 60000,
+        'quantity' => 1,
+        'subtotal' => 60000,
+    ]);
 
     $this->get(route('admin.orders.index'))
         ->assertInertia(fn (Assert $page) => $page
