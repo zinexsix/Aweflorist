@@ -1,9 +1,10 @@
 # Florify - Pengujian Lintas Browser Sprint 4
 
-**Status:** Belum diuji. Isi setiap sel setelah menguji halaman pada browser dan
-perangkat yang tercantum. Gunakan ✓ hanya jika seluruh pemeriksaan pada baris
-lulus; jika gagal, tulis nomor Issue GitHub. Jangan mengisi ✓ berdasarkan
-emulasi untuk kolom perangkat sungguhan.
+**Status:** Belum diuji. Server aplikasi belum dapat dijalankan di lingkungan
+pemeriksaan ini karena PHP tidak tersedia. Isi setiap sel setelah menguji
+halaman pada browser dan perangkat yang tercantum. Gunakan ✓ hanya jika seluruh
+pemeriksaan pada baris lulus; jika gagal, tulis nomor Issue GitHub. Jangan
+mengisi ✓ berdasarkan emulasi untuk kolom perangkat sungguhan.
 
 Pada setiap halaman, periksa:
 
