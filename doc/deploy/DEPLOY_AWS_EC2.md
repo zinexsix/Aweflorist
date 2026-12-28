@@ -199,25 +199,56 @@ php artisan optimize
 - [ ] Unggah gambar referensi, lalu buka gambarnya dari halaman admin.
 - [ ] Login admin di `/login`, lalu ubah nama satu produk.
 - [ ] Halaman yang tidak ada menampilkan 404 biasa, bukan rincian galat.
+- [ ] Alamat `http://` dialihkan ke `https://`.
+- [ ] `/register` menampilkan 404, dan `/admin` tanpa login meminta login.
 
 ## 10. Update setelah ada perubahan di `main`
 
+Sebelum mulai:
+
+1. Pastikan CI GitHub di `main` **hijau**. Kalau merah, build di server bisa gagal.
+2. Buat cadangan dan unduh ke laptop (Bagian 11).
+
 ```bash
 cd /var/www/aweflorist
+git rev-parse --short HEAD           # catat: versi lama, untuk kembali bila gagal
 php artisan down
 git pull origin main
 composer install --no-dev --optimize-autoloader
+php artisan optimize:clear           # wajib sebelum build, lihat catatan
 npm ci && npm run build
 php artisan migrate --force
 php artisan optimize
 php artisan up
 ```
 
+`optimize:clear` tidak boleh dilewati. Build membaca daftar rute Laravel. Kalau daftar lama masih
+tersimpan, rute baru (misalnya "Jadikan pesanan") tidak ikut terbangun dan halamannya rusak.
+
+Setelah selesai, ulangi pemeriksaan Bagian 9.
+
 Jika `VITE_WHATSAPP_NUMBER` diubah, jalankan lagi `npm run build` dan `php artisan optimize`.
+
+**Kalau update gagal**, kembali ke versi lama. Ganti `VERSI_LAMA` dengan kode yang tadi dicatat:
+
+```bash
+git switch --detach VERSI_LAMA
+composer install --no-dev --optimize-autoloader
+php artisan optimize:clear
+npm ci && npm run build
+php artisan optimize
+php artisan up
+```
+
+Database tidak perlu dikembalikan: migration Sprint 4 hanya menambah tabel dan kolom, jadi versi lama
+tetap jalan. Sebelum mencoba update lagi, jalankan `git switch main`.
+
+> **Jangan** menjalankan `php artisan migrate:fresh` di server. Perintah itu menghapus semua pesanan.
 
 ## 11. Cadangan data
 
-Database dan foto unggahan hanya ada di server ini. Cadangkan secara berkala, di server:
+Database dan foto unggahan hanya ada di server ini. Cadangkan sebelum setiap update dan secara
+berkala, di server:
 
 ```bash
 cd ~
@@ -228,7 +259,34 @@ tar czf upload-$(date +%F).tar.gz -C /var/www/aweflorist/storage/app public
 Lalu unduh, dari laptop:
 
 ```bash
+mkdir -p ~/cadangan-aweflorist && cd ~/cadangan-aweflorist
 scp -i ~/Downloads/aweflorist-key.pem "ubuntu@IP_SERVER:~/*.gz" .
+```
+
+Berkas ini berisi nama dan nomor HP pelanggan. Jangan dibagikan di grup dan jangan masuk ke Git.
+
+### Coba pulihkan di laptop
+
+Cadangan yang belum pernah dicoba belum dianggap ada. Data dipulihkan ke database terpisah,
+`aweflorist_pulih`, jadi data di laptop tidak berubah. Ganti `TANGGAL` sesuai nama berkas.
+
+Nyalakan MySQL dari folder proyek dengan `docker compose up -d`, lalu:
+
+```bash
+cd ~/cadangan-aweflorist
+db() { docker exec -i -e MYSQL_PWD=aweflorist-root aweflorist-mysql mysql -uroot "$@"; }
+
+db -e "CREATE DATABASE aweflorist_pulih CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+gunzip -c db-TANGGAL.sql.gz | db aweflorist_pulih
+db aweflorist_pulih -e "SELECT COUNT(*) AS pesanan FROM orders; SELECT COUNT(*) AS produk FROM products"
+tar tzf upload-TANGGAL.tar.gz | head
+```
+
+Berhasil bila jumlah pesanan dan produk sama dengan yang tampil di panel admin, dan daftar foto muncul.
+Setelah itu hapus database percobaannya:
+
+```bash
+db -e "DROP DATABASE aweflorist_pulih"
 ```
 
 ## Jika ada masalah
@@ -238,5 +296,6 @@ scp -i ~/Downloads/aweflorist-key.pem "ubuntu@IP_SERVER:~/*.gz" .
 | 502 Bad Gateway | `sudo systemctl status php8.3-fpm` |
 | 500 Server Error | `tail -n 50 /var/www/aweflorist/storage/logs/laravel.log` |
 | `npm run build` terhenti dengan "Killed" | Swap belum aktif: `free -h` |
+| Halaman baru kosong atau galat setelah update | Ulangi `php artisan optimize:clear`, `npm run build`, lalu `php artisan optimize` |
 | Gambar unggahan tidak tampil | `php artisan storage:link` dan `APP_URL` benar |
 | SSH tidak bisa masuk | IP internetmu berubah: perbarui aturan SSH di Security Group |
