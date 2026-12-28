@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomRequestController;
+use App\Http\Controllers\Admin\CustomRequestConversionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\OrderController;
@@ -50,6 +51,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('custom', [CustomRequestController::class, 'index'])->name('custom-requests.index');
     Route::get('custom/{customRequest}', [CustomRequestController::class, 'show'])->name('custom-requests.show');
     Route::patch('custom/{customRequest}/persetujuan', [CustomRequestController::class, 'approval'])->name('custom-requests.approval');
+
+    // --- US-31 Latif: buket custom menjadi pesanan ---
+    Route::post('custom/{customRequest}/pesanan', CustomRequestConversionController::class)->name('custom-requests.convert');
 
     // --- US-27 Nabila: pelanggan ---
     Route::get('pelanggan', [CustomerController::class, 'index'])->name('customers.index');
