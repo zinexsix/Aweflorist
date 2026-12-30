@@ -20,7 +20,7 @@ test('alur rilis custom: dari permintaan pelanggan sampai selesai dan keluar dar
         'phone' => '0812-3456-7890',
         'bouquet_type' => 'Wisuda',
         'budget' => 250000,
-        'theme_color' => 'Merah muda',
+        'theme_color' => 'Pink',
         'needed_at' => now()->addDays(5)->toDateString(),
         'notes' => 'Pita warna emas.',
         'card_message' => 'Selamat wisuda!',

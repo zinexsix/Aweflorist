@@ -89,10 +89,23 @@ function customPage(params: URLSearchParams): React.ReactNode {
     const reference = findProduct(params.get('produk') ?? '');
     // Sama dengan App\Support\BouquetTypes.
     const bouquetTypes = ['Wisuda', 'Other Occasion'];
+    // Sama dengan App\Support\WrappingColors.
+    const wrappingColors = [
+        'Pink',
+        'Blue',
+        'Green',
+        'Purple',
+        'White',
+        'Yellow',
+        'Brown',
+        'Black',
+        'Maroon',
+    ];
 
     return (
         <CustomBouquet
             bouquetTypes={bouquetTypes}
+            wrappingColors={wrappingColors}
             reference={
                 reference
                     ? { slug: reference.slug, name: reference.name }

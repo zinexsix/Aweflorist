@@ -12,9 +12,11 @@ import { show as catalogShow } from '@/routes/catalog';
  */
 export default function CustomBouquet({
     bouquetTypes,
+    wrappingColors,
     reference,
 }: {
     bouquetTypes: string[];
+    wrappingColors: string[];
     reference: { slug: string; name: string } | null;
 }) {
     return (
@@ -46,6 +48,7 @@ export default function CustomBouquet({
                         )}
                         <CustomBouquetForm
                             bouquetTypes={bouquetTypes}
+                            wrappingColors={wrappingColors}
                             reference={reference}
                         />
                     </div>

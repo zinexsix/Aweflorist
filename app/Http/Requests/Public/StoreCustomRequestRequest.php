@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Public;
 
 use App\Support\BouquetTypes;
+use App\Support\WrappingColors;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -41,8 +42,8 @@ class StoreCustomRequestRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'bouquet_type' => ['required', 'string', Rule::in(BouquetTypes::all())],
-            'budget' => ['required', 'integer', 'min:10000', 'max:100000000'],
-            'theme_color' => ['required', 'string', 'max:100'],
+            'budget' => ['required', 'integer', 'min:50000', 'max:100000000'],
+            'theme_color' => ['required', 'string', Rule::in(WrappingColors::all())],
             'needed_at' => ['required', 'date', 'after_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:500'],
             'card_message' => ['nullable', 'string', 'max:200'],
@@ -73,11 +74,11 @@ class StoreCustomRequestRequest extends FormRequest
             'bouquet_type.in' => 'Pilih jenis buket dari daftar yang tersedia.',
             'budget.required' => 'Perkiraan anggaran wajib diisi.',
             'budget.integer' => 'Perkiraan anggaran harus berupa angka.',
-            'budget.min' => 'Perkiraan anggaran minimal Rp 10.000.',
+            'budget.min' => 'Perkiraan anggaran minimal Rp 50.000.',
             'budget.max' => 'Perkiraan anggaran maksimal Rp 100.000.000.',
-            'theme_color.required' => 'Tulis warna wrapping yang diinginkan.',
-            'theme_color.string' => 'Warna wrapping harus berupa teks.',
-            'theme_color.max' => 'Warna wrapping maksimal 100 huruf.',
+            'theme_color.required' => 'Pilih warna wrapping.',
+            'theme_color.string' => 'Warna wrapping tidak valid.',
+            'theme_color.in' => 'Pilih warna wrapping dari daftar yang tersedia.',
             'needed_at.required' => 'Tanggal ambil wajib diisi.',
             'needed_at.date' => 'Tanggal ambil tidak valid.',
             'needed_at.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
