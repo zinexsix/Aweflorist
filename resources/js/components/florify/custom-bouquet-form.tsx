@@ -2,10 +2,11 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import { BrandButton } from '@/components/florify/brand-button';
 import { FormField } from '@/components/florify/form-field';
+import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/custom';
 
-const MIN_BUDGET = 10000;
+const MIN_BUDGET = 50000;
 const MAX_CARD_MESSAGE = 200;
 
 /** Tanggal hari ini dalam format YYYY-MM-DD untuk atribut min input date. */
@@ -25,16 +26,20 @@ function todayIso(): string {
  */
 export function CustomBouquetForm({
     bouquetTypes,
+    wrappingColors,
     reference = null,
     className,
 }: {
     /** Pilihan jenis buket dari server (BouquetTypes::all()). */
     bouquetTypes: string[];
+    /** Pilihan warna wrapping dari server (WrappingColors::all()). */
+    wrappingColors: string[];
     /** Produk acuan jika formulir dibuka dari halaman detail produk. */
     reference?: { slug: string; name: string } | null;
     className?: string;
 }) {
     const [cardLength, setCardLength] = useState(0);
+    const [budgetTooLow, setBudgetTooLow] = useState(false);
 
     return (
         <Form
@@ -97,13 +102,21 @@ export function CustomBouquetForm({
                         error={errors.theme_color}
                     >
                         {(field) => (
-                            <input
+                            <select
                                 {...field}
-                                type="text"
                                 name="theme_color"
-                                maxLength={100}
-                                placeholder="Contoh: putih, biru pastel"
-                            />
+                                defaultValue=""
+                                required
+                            >
+                                <option value="" disabled>
+                                    Pilih warna wrapping
+                                </option>
+                                {wrappingColors.map((color) => (
+                                    <option key={color} value={color}>
+                                        {color}
+                                    </option>
+                                ))}
+                            </select>
                         )}
                     </FormField>
 
@@ -161,8 +174,12 @@ export function CustomBouquetForm({
                     <FormField
                         label="Perkiraan anggaran (Rp)"
                         required
-                        hint="Total harga, DP, dan sisa pembayaran dikonfirmasi admin."
-                        error={errors.budget}
+                        hint={`Minimal ${formatRupiah(MIN_BUDGET)}. Total harga, DP, dan sisa pembayaran dikonfirmasi admin.`}
+                        error={
+                            budgetTooLow
+                                ? `Perkiraan anggaran minimal ${formatRupiah(MIN_BUDGET)}.`
+                                : errors.budget
+                        }
                     >
                         {(field) => (
                             <input
@@ -170,9 +187,16 @@ export function CustomBouquetForm({
                                 type="number"
                                 inputMode="numeric"
                                 name="budget"
+                                required
                                 min={MIN_BUDGET}
                                 step={5000}
                                 placeholder="Contoh: 250000"
+                                onChange={() => setBudgetTooLow(false)}
+                                onBlur={(event) =>
+                                    setBudgetTooLow(
+                                        event.target.validity.rangeUnderflow,
+                                    )
+                                }
                             />
                         )}
                     </FormField>

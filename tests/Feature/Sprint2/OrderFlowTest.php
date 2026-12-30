@@ -82,7 +82,7 @@ test('permintaan buket custom tersimpan menunggu persetujuan lalu langsung ke Wh
         'phone' => '0812-3456-7890',
         'bouquet_type' => 'Wisuda',
         'budget' => 250000,
-        'theme_color' => 'Biru pastel',
+        'theme_color' => 'Blue',
         'needed_at' => now()->addDays(5)->toDateString(),
         'notes' => 'Tema wisuda',
     ]);

@@ -22,7 +22,7 @@ function customRequestPayload(array $overrides = []): array
         'phone' => '0812-3456-7890',
         'bouquet_type' => 'Wisuda',
         'budget' => 250000,
-        'theme_color' => 'Biru pastel',
+        'theme_color' => 'Blue',
         'needed_at' => now()->addDays(5)->toDateString(),
         'notes' => 'Tema wisuda',
     ], $overrides);
@@ -34,6 +34,7 @@ test('halaman buket custom hanya menawarkan Wisuda dan Other Occasion', function
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/custom-bouquet')
             ->where('bouquetTypes', ['Wisuda', 'Other Occasion'])
+            ->where('wrappingColors', ['Pink', 'Blue', 'Green', 'Purple', 'White', 'Yellow', 'Brown', 'Black', 'Maroon'])
             ->where('reference', null)
         );
 });
@@ -74,7 +75,7 @@ test('data valid menyimpan permintaan custom menunggu persetujuan lalu langsung 
         ->and($customRequest->approved_at)->toBeNull()
         ->and($customRequest->bouquet_type)->toBe('Wisuda')
         ->and((int) $customRequest->budget)->toBe(250000)
-        ->and($customRequest->theme_color)->toBe('Biru pastel')
+        ->and($customRequest->theme_color)->toBe('Blue')
         ->and($customRequest->needed_at->toDateString())->toBe(now()->addDays(5)->toDateString())
         ->and($customRequest->notes)->toBe('Tema wisuda')
         ->and($customRequest->product_id)->toBeNull()
@@ -85,7 +86,7 @@ test('data valid menyimpan permintaan custom menunggu persetujuan lalu langsung 
         ->toContain('• Jenis buket: Wisuda')
         ->toContain('• Tanggal pesan: '.now()->locale('id')->translatedFormat('j F Y'))
         ->toContain('• Perkiraan anggaran: Rp250.000')
-        ->toContain('• Warna wrapping: Biru pastel')
+        ->toContain('• Warna wrapping: Blue')
         ->toContain('• Tanggal ambil: ')
         ->toContain('• Nomor WhatsApp: 6281234567890')
         ->not->toContain('Pesan kartu ucapan')
@@ -107,8 +108,8 @@ test('data tidak valid kembali ke formulir dan tidak menyimpan apa pun', functio
             'name' => 'Nama wajib diisi.',
             'phone' => 'Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890.',
             'bouquet_type' => 'Pilih jenis buket.',
-            'budget' => 'Perkiraan anggaran minimal Rp 10.000.',
-            'theme_color' => 'Tulis warna wrapping yang diinginkan.',
+            'budget' => 'Perkiraan anggaran minimal Rp 50.000.',
+            'theme_color' => 'Pilih warna wrapping.',
             'needed_at' => 'Tanggal ambil tidak boleh sebelum hari ini.',
         ]);
 
@@ -138,6 +139,25 @@ test('jenis buket di luar daftar ditolak', function () {
         ->assertSessionHasErrors(['bouquet_type' => 'Pilih jenis buket dari daftar yang tersedia.']);
 
     expect(CustomRequest::count())->toBe(0);
+});
+
+test('warna wrapping di luar daftar ditolak', function () {
+    $this->post(route('custom.store'), customRequestPayload(['theme_color' => 'Biru pastel']))
+        ->assertSessionHasErrors(['theme_color' => 'Pilih warna wrapping dari daftar yang tersedia.']);
+
+    expect(CustomRequest::count())->toBe(0);
+});
+
+test('anggaran di bawah minimal ditolak dan tepat di batas diterima', function () {
+    $this->post(route('custom.store'), customRequestPayload(['budget' => 49999]))
+        ->assertSessionHasErrors(['budget' => 'Perkiraan anggaran minimal Rp 50.000.']);
+
+    expect(CustomRequest::count())->toBe(0);
+
+    $this->post(route('custom.store'), customRequestPayload(['budget' => 50000]))
+        ->assertSessionHasNoErrors();
+
+    expect(CustomRequest::count())->toBe(1);
 });
 
 test('pilihan Other Occasion diterima', function () {
@@ -192,7 +212,7 @@ test('halaman konfirmasi bertanda tangan menampilkan ringkasan permintaan', func
     $customRequest = CustomRequest::factory()->create([
         'product_id' => $product->id,
         'budget' => 300000,
-        'theme_color' => 'Merah muda',
+        'theme_color' => 'Pink',
         'bouquet_type' => 'Other Occasion',
     ]);
 
@@ -203,7 +223,7 @@ test('halaman konfirmasi bertanda tangan menampilkan ringkasan permintaan', func
             ->where('customRequest.requestNumber', $customRequest->request_number)
             ->where('customRequest.customerName', $customRequest->customer->name)
             ->where('customRequest.budget', 300000)
-            ->where('customRequest.themeColor', 'Merah muda')
+            ->where('customRequest.themeColor', 'Pink')
             ->where('customRequest.referenceProductName', 'Buket Custom Tema Warna')
             ->where('customRequest.hasReferenceImage', false)
             ->where('customRequest.statusLabel', 'Baru')

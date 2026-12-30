@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Support\BouquetTypes;
 use App\Support\ReferenceNumber;
 use App\Support\WhatsApp;
+use App\Support\WrappingColors;
 use DateTimeInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,7 @@ class CustomRequestController extends Controller
 
         return Inertia::render('public/custom-bouquet', [
             'bouquetTypes' => BouquetTypes::all(),
+            'wrappingColors' => WrappingColors::all(),
             'reference' => $reference === null ? null : [
                 'slug' => $reference->slug,
                 'name' => $reference->name,
